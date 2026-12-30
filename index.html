@@ -172,7 +172,7 @@ const WORKS = [
    text:'한국 아이돌의 실제 앨범 여섯 장을 트는 CD 플레이어. CD가 꽂히는 순간 배경과 글자, 단추까지 화면 전체가 그 앨범의 색으로 바뀌고, 대표곡의 공식 미리듣기 30초로 이어집니다. 속이 비치는 플레이어는 앨범마다 한 대씩 3D로 만들었습니다. 커버의 분홍 액체, 쇠사슬, 붉은 리본, 날개 문장, 가시철사, 무한대 띠가 케이스를 감싸고, 금속에 비친 빛이 마우스를 따라 움직입니다.',
    images:['works/4/01.mp4', 'works/4/04.mp4', 'works/4/05.mp4', 'works/4/03.jpg', 'works/4/06.jpg', 'works/4/02.jpg'], move:'works/4/move.mp4', tone:'dark', fill:'spines'},
   {title:'공원 인원 모형', kind:'3D 데이터', year:'2026', role:'', site:'sites/park/index.html', live:'sites/park/index.html?view', poster:'works/5/live.jpg',
-   text:'롯데월드와 에버랜드를 책상 위 모형처럼 만든 3D 사이트. 2025년 하루 평균 입장객만큼 사람이 서 있고, 유튜브 장면에서 직접 센 사람은 주황색입니다. 모형은 끌어서 돌려 볼 수 있습니다. 장소를 누르면 그곳으로 날아가고, 롯데월드는 지붕이 열리면서 아이스링크가 보입니다.',
+   text:'롯데월드와 에버랜드를 책상 위 모형처럼 만든 3D 사이트. 2025년 하루 평균 입장객만큼 사람이 서 있고, 유튜브 장면에서 직접 센 사람은 주황색입니다. 모형은 끌어서 돌리고 확대해 볼 수 있습니다. 장소를 누르면 그곳으로 날아가고, 롯데월드는 지붕이 열리면서 아이스링크가 보입니다.',
    images:['works/5/01.mp4', 'works/5/04.mp4', 'works/5/05.mp4', 'works/5/03.jpg', 'works/5/06.jpg', 'works/5/02.jpg'], move:'works/5/move.mp4', tone:'light', fill:'type'},
   {title:'작업 이름 여섯', kind:'프로토타입', year:'2025', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], fill:'photo'},
 ];
@@ -323,7 +323,7 @@ function films() {                            // 보이는 영상만 돌린다
   for (const f of FILMS) run(f.v, playing && opened < 0);
   $$('#v-pics video').forEach(v => run(v, playing && v.seen && inside < 0));
   const g = $('#v-pics figure'), f = g?.firstChild; if (!g) return;                                 // 손으로 움직이는 칸: 보일 때 띄우고, 사이트를 전체 화면으로 열면 치운다
-  if (inside >= 0) f?.remove(); else if (f) f.contentWindow?.postMessage({park:playing}, '*'); else if (g.seen) { const f = document.createElement('iframe'); if (location.protocol !== 'file:') f.sandbox = 'allow-scripts'; f.title = `${WORKS[opened].title}, 끌어서 돌려 보는 3D`; f.src = WORKS[opened].live; g.append(f); }
+  if (inside >= 0) f?.remove(); else if (f) f.contentWindow?.postMessage({park:playing}, '*'); else if (g.seen) { const f = document.createElement('iframe'); if (location.protocol !== 'file:') f.sandbox = 'allow-scripts'; f.title = `${WORKS[opened].title}, 끌어서 돌리고 확대하는 3D`; f.src = WORKS[opened].live; g.append(f); }
 }
 function roll() {                             // 새 장면이 나왔을 때만 옮겨 그린다
   for (const f of FILMS) { const t = Math.floor(f.v.currentTime * 24); if (f.v.readyState < 2 || t === f.t) continue; const first = f.t < 0; f.t = t; f.x.drawImage(f.v, 0, 0, 1212, 480); dirty = true; if (first) f.join(); }
