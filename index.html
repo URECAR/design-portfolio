@@ -76,9 +76,12 @@ h1 b,h2 b{display:block}
 #v-pics>.half{grid-column:span 1}
 #v-pics>.solo{width:50%;justify-self:center}
 #v-pics canvas{position:static}
+#v-pics>figure{margin:0;position:relative;aspect-ratio:16/10;max-height:calc(100vh - 84px);background:#e9eaeb center/cover}
+#v-pics iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s}
+#v-pics iframe.on{opacity:1}
 #v-more{display:block;width:100%;margin-top:7vh;padding-top:20px;border-top:1px solid var(--ink);font-size:clamp(34px,6vw,104px);line-height:1.08;letter-spacing:-.045em}
 #v-more:hover{font-weight:900}
-@media(max-width:640px){#v-info{grid-template-columns:minmax(0,1fr)}#v-pics>.solo{width:100%}}
+@media(max-width:640px){#v-pics>figure{aspect-ratio:4/5}#v-info{grid-template-columns:minmax(0,1fr)}#v-pics>.solo{width:100%}}
 
 @media(max-aspect-ratio:1/1){
   .sheet,#s1{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;padding-top:76px;padding-bottom:22px}
@@ -153,6 +156,7 @@ const WORD = ['DE', 'SI', 'GN'];            // 화면마다 나오는 큰 글자
 // 영상은 보이는 동안 소리 없이 저절로 되풀이됩니다. 01.mp4 옆에 첫 장면 그림 01.jpg 를 같이 둡니다.
 // move 는 조각 속에서 움직이는 작은 영상(1212x480)입니다. 칸 여섯(CELL)이 images 의 가로·세로 그림과 차례로 짝이 됩니다. 없으면 멈춘 그림이 붙습니다.
 // 비워 두면 fill 무늬로 만든 예시 그림이 대신 나옵니다.
+// live 에 사이트 경로를 적으면 첫 칸이 손으로 직접 움직여 보는 화면이 됩니다. 뜨는 동안은 poster 그림이 보입니다.
 // site 에 sites/ 안의 사이트 경로를 적으면 상세 화면에 '사이트 열기'가 생기고, 메인 안에서 전체 화면으로 열립니다. 그림 바탕이 밝으면 tone:'light', 어두우면 tone:'dark' 를 적습니다.
 const WORKS = [
   {title:'움직이는 레터', kind:'웹사이트', year:'2026', role:'', site:'sites/letter/index.html',
@@ -167,8 +171,8 @@ const WORKS = [
   {title:'디스크 플레이어', kind:'앨범 플레이어', year:'2026', role:'', site:'sites/disc/index.html',
    text:'한국 아이돌의 실제 앨범 여섯 장을 트는 CD 플레이어. CD가 꽂히는 순간 배경과 글자, 단추까지 화면 전체가 그 앨범의 색으로 바뀌고, 대표곡의 공식 미리듣기 30초로 이어집니다. 속이 비치는 플레이어는 앨범마다 한 대씩 3D로 만들었습니다. 커버의 분홍 액체, 쇠사슬, 붉은 리본, 날개 문장, 가시철사, 무한대 띠가 케이스를 감싸고, 금속에 비친 빛이 마우스를 따라 움직입니다.',
    images:['works/4/01.mp4', 'works/4/04.mp4', 'works/4/05.mp4', 'works/4/03.jpg', 'works/4/06.jpg', 'works/4/02.jpg'], move:'works/4/move.mp4', tone:'dark', fill:'spines'},
-  {title:'공원 인원 모형', kind:'3D 데이터', year:'2026', role:'', site:'sites/park/index.html',
-   text:'롯데월드와 에버랜드를 책상 위 모형처럼 만든 3D 사이트. 2025년 하루 평균 입장객만큼 사람이 서 있고, 유튜브 장면에서 직접 센 사람은 주황색입니다. 장소를 누르면 그곳으로 날아가고, 롯데월드는 지붕이 열리면서 아이스링크가 보입니다.',
+  {title:'공원 인원 모형', kind:'3D 데이터', year:'2026', role:'', site:'sites/park/index.html', live:'sites/park/index.html?view', poster:'works/5/live.jpg',
+   text:'롯데월드와 에버랜드를 책상 위 모형처럼 만든 3D 사이트. 2025년 하루 평균 입장객만큼 사람이 서 있고, 유튜브 장면에서 직접 센 사람은 주황색입니다. 모형은 끌어서 돌려 볼 수 있습니다. 장소를 누르면 그곳으로 날아가고, 롯데월드는 지붕이 열리면서 아이스링크가 보입니다.',
    images:['works/5/01.mp4', 'works/5/04.mp4', 'works/5/05.mp4', 'works/5/03.jpg', 'works/5/06.jpg', 'works/5/02.jpg'], move:'works/5/move.mp4', tone:'light', fill:'type'},
   {title:'작업 이름 여섯', kind:'프로토타입', year:'2025', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], fill:'photo'},
 ];
@@ -318,6 +322,8 @@ function films() {                            // 보이는 영상만 돌린다
   const run = (v, on) => { if (on && v.paused) v.play().catch(() => {}); if (!on && !v.paused) v.pause(); };
   for (const f of FILMS) run(f.v, playing && opened < 0);
   $$('#v-pics video').forEach(v => run(v, playing && v.seen && inside < 0));
+  const g = $('#v-pics figure'), f = g?.firstChild; if (!g) return;                                 // 손으로 움직이는 칸: 보일 때 띄우고, 사이트를 전체 화면으로 열면 치운다
+  if (inside >= 0) f?.remove(); else if (f) f.contentWindow?.postMessage({park:playing}, '*'); else if (g.seen) { const f = document.createElement('iframe'); if (location.protocol !== 'file:') f.sandbox = 'allow-scripts'; f.title = `${WORKS[opened].title}, 끌어서 돌려 보는 3D`; f.src = WORKS[opened].live; g.append(f); }
 }
 function roll() {                             // 새 장면이 나왔을 때만 옮겨 그린다
   for (const f of FILMS) { const t = Math.floor(f.v.currentTime * 24); if (f.v.readyState < 2 || t === f.t) continue; const first = f.t < 0; f.t = t; f.x.drawImage(f.v, 0, 0, 1212, 480); dirty = true; if (first) f.join(); }
@@ -525,6 +531,7 @@ function show(n) {
   $('#v-name').textContent = w.title; $('#v-text').textContent = w.text; $('#v-site').hidden = !w.site;
   $('#v-dl').innerHTML = [['분야', w.kind], ['연도', w.year], ['맡은 일', w.role]].filter(q => q[1]).map(q => `<div><dt>${q[0]}</dt><dd>${esc(q[1])}</dd></div>`).join('');
   $('#v-pics').replaceChildren(...(w.images.length ? w.images.map((u, i) => {
+    if (w.live && !i) { const g = document.createElement('figure'); g.style.backgroundImage = `url(${w.poster})`; eyes.observe(g); return g; }
     if (isVideo(u)) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'metadata'; v.poster = poster(u); v.onloadedmetadata = pair; v.src = u; v.setAttribute('aria-label', `${w.title} 움직이는 모습 ${i + 1}`); eyes.observe(v); return v; }
     const m = new Image(); m.onload = pair; m.src = u; m.alt = `${w.title} ${i + 1}`; return m; }) : [0, 1, 2].map(i => sample(w.fill, i)))); $('#v-play').hidden = !$('#v-pics video'); films();
   $('#v-more').innerHTML = `다음 작업<br><b>${esc(next.title)}</b>`;
@@ -543,6 +550,7 @@ function enter() {
 let dress = null; try { dress = localStorage.getItem('disc-player'); } catch {}      // 안쪽 사이트는 저장이 막힐 수 있어, 꾸민 플레이어를 여기서 맡아 둔다
 addEventListener('message', e => { const f = $('#site iframe'), d = e.data?.disc; if (!f || e.source !== f.contentWindow || typeof d !== 'string' || d.length > 40000) return;
   if (d === '?') { if (dress) f.contentWindow.postMessage({disc:dress}, '*'); } else { dress = d; try { localStorage.setItem('disc-player', d); } catch {} } });
+addEventListener('message', e => { const f = $('#v-pics iframe'); if (f && e.source === f.contentWindow && e.data?.park === 'ready') { f.classList.add('on'); films(); } });
 const leave = () => { setHash('#work-' + (inside + 1)); route(); };
 $('#v-site').onclick = () => location.hash = 'site-' + (opened + 1); $('#site-close').onclick = leave;
 function route() {
