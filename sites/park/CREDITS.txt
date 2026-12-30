@@ -24,3 +24,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+재질과 나뭇잎: ambientCG (CC0 1.0)
+https://ambientcg.com
+Asphalt031, Bark012, Concrete034, Grass004, Ground037, LeafSet010, LeafSet019, LeafSet022, LeafSet024, LeafSet027, PaintedBricks004, PaintedPlaster017, PavingStones128, PavingStones131, PavingStones136, PavingStones150, PavingStones152, Planks023A, Rock030, RoofingTiles001, RoofingTiles013A, RoofingTiles014A
