@@ -323,7 +323,7 @@ function films() {                            // 보이는 영상만 돌린다
   for (const f of FILMS) run(f.v, playing && opened < 0);
   $$('#v-pics video').forEach(v => run(v, playing && v.seen && inside < 0));
   const g = $('#v-pics figure'), f = g?.firstChild; if (!g) return;                                 // 손으로 움직이는 칸: 보일 때 띄우고, 사이트를 전체 화면으로 열면 치운다
-  if (inside >= 0) f?.remove(); else if (f) f.contentWindow?.postMessage({park:playing}, '*'); else if (g.seen) { const f = document.createElement('iframe'); if (location.protocol !== 'file:') f.sandbox = 'allow-scripts'; f.title = `${WORKS[opened].title}, 끌어서 돌리고 확대하는 3D`; f.src = WORKS[opened].live; g.append(f); }
+  if (inside >= 0) f?.remove(); else if (f) f.contentWindow?.postMessage({park:!paused}, '*'); else if (g.seen) { const f = document.createElement('iframe'); if (location.protocol !== 'file:') f.sandbox = 'allow-scripts'; f.title = `${WORKS[opened].title}, 끌어서 돌리고 확대하는 3D`; f.src = WORKS[opened].live; g.append(f); }
 }
 function roll() {                             // 새 장면이 나왔을 때만 옮겨 그린다
   for (const f of FILMS) { const t = Math.floor(f.v.currentTime * 24); if (f.v.readyState < 2 || t === f.t) continue; const first = f.t < 0; f.t = t; f.x.drawImage(f.v, 0, 0, 1212, 480); dirty = true; if (first) f.join(); }
@@ -459,7 +459,7 @@ function draw({i, p}) {
 }
 
 /* ── 시간 ── */
-let pos = 0, at = 0, playing = !reduce, dirty = true, lastTick = 0, last = 0, glide = null, arrived = 0, wipeTo = 0, wipeMs = 700, after = null, opened = -1;
+let pos = 0, at = 0, playing = !reduce, paused = false, dirty = true, lastTick = 0, last = 0, glide = null, arrived = 0, wipeTo = 0, wipeMs = 700, after = null, opened = -1;
 const busy = () => glide || after || opened >= 0;
 function go(n) {                              // 화면 전환. 이웃한 글자는 속으로 들어가고, 건너뛸 때는 망점으로 덮는다
   if (n < 0 || n >= N || n === at || after || opened >= 0) return;
@@ -504,7 +504,7 @@ addEventListener('pointermove', e => {
   for (const q of h.l.slots) { const on = Math.abs(h.x - q.x) < q.w / 2 + .03 && Math.abs(h.y - q.y) < q.h / 2 + .03; if (on && !q.on) { q.s = choose(q.w / q.h, h.l.kind, true); q.r = rnd(-.16, .16); dirty = true; } q.on = on; }
 });
 cv.addEventListener('click', e => { if (spot(e)) go((at + 1) % N); });
-playBtn.onclick = $('#v-play').onclick = () => { playing = !playing; label(); };
+playBtn.onclick = $('#v-play').onclick = () => { playing = !playing; paused = !playing; label(); };
 $$('a[href^="#"]').forEach(a => a.onclick = e => { e.preventDefault(); if (!glide) go(SPOT.indexOf(a.hash)); });
 const btns = $$('#list button');
 function setKind(n) { const l = L[1], k = n < 0 ? null : WORKS[n].k; btns.forEach((b, i) => b.classList.toggle('on', i === n)); if (l.kind === k) return; l.kind = k; fill(l); dirty = true; }
