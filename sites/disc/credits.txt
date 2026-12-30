@@ -1,0 +1,60 @@
+디스크 플레이어 그림 출처
+
+[앨범] 앨범 정보는 MusicBrainz, 커버와 CD 앞면 스캔은 Cover Art Archive 에서 받았습니다.
+커버와 CD 그림의 권리는 각 음반사에 있습니다. 자유 이용 그림이 아니므로, 널리 공개하거나 상업적으로 쓰려면 음반사의 허락을 받아야 합니다.
+CD 는 원 모양에 맞춰 폈고, 커버는 정사각형으로 잘랐습니다.
+
+SHINee, Why So Serious? The misconceptions of me
+  https://musicbrainz.org/release/0d9284b4-ead9-4ad0-a0c5-3109e476f835
+  https://coverartarchive.org/release/0d9284b4-ead9-4ad0-a0c5-3109e476f835
+BTS, DARK&WILD
+  https://musicbrainz.org/release/0148d084-44bb-4daf-87d7-7d09cc6ae782
+  https://coverartarchive.org/release/0148d084-44bb-4daf-87d7-7d09cc6ae782
+Red Velvet, Perfect Velvet
+  https://musicbrainz.org/release/5505d5f3-2a39-44df-93c7-2b6146be0a86
+  https://coverartarchive.org/release/5505d5f3-2a39-44df-93c7-2b6146be0a86
+BIGBANG, ALIVE
+  https://musicbrainz.org/release/7d34fc0b-fd75-49c5-b38a-d0065efeb940
+  https://coverartarchive.org/release/7d34fc0b-fd75-49c5-b38a-d0065efeb940
+LE SSERAFIM, FEARLESS (BLUE CHYPRE ver.)
+  종이 홀더에 가려진 CD 귀퉁이 두 곳을 옆의 은색 면으로 메움. https://musicbrainz.org/release/55092c59-0584-4ad0-90f7-725d1c9051c5
+  https://coverartarchive.org/release/55092c59-0584-4ad0-90f7-725d1c9051c5
+INFINITE, New Challenge
+  https://musicbrainz.org/release/20511309-f6ab-43ec-81bb-fad483156f8c
+  https://coverartarchive.org/release/20511309-f6ab-43ec-81bb-fad483156f8c
+
+[플레이어] 여섯 대 모두 이 사이트를 위해 직접 모델링하고 Blender(Cycles)로 렌더했습니다. 명판과 가운데 축의 로고는 앨범 커버와 CD 에서 윤곽을 딴 것이라 권리가 각 음반사에 있습니다.
+조명 사진(HDRI): Poly Haven, CC0
+  https://polyhaven.com/a/studio_small_08
+  https://polyhaven.com/a/studio_small_09
+  https://polyhaven.com/a/brown_photostudio_02
+글꼴: Google Fonts, SIL Open Font License (Michroma, Saira Stencil One, Playfair Display, Barlow Condensed)
+
+[미리듣기] Apple 이 공개한 30초 공식 미리듣기를 Apple 서버에서 바로 불러와 틉니다. 소리 파일은 이 폴더에 없습니다.
+Why So Serious?
+  https://music.apple.com/us/album/why-so-serious/854903209?i=854903304
+Danger
+  https://music.apple.com/us/album/danger/1597016856?i=1597016873
+피카부 (Peek-A-Boo)
+  https://music.apple.com/us/album/%ED%94%BC%EC%B9%B4%EB%B6%80-peek-a-boo/1314273377?i=1314275552
+Fantastic Baby
+  https://music.apple.com/us/album/fantastic-baby/1337452970?i=1337452979
+FEARLESS
+  https://music.apple.com/us/album/fearless/1621089349?i=1621089608
+남자가 사랑할 때 (Man In Love)
+  https://music.apple.com/us/album/man-in-love-%EB%82%A8%EC%9E%90%EA%B0%80-%EC%82%AC%EB%9E%91%ED%95%A0%EB%95%8C/624396077?i=624396763
+
+[사진 스티커] 모두 위키미디어 공용, 흑백으로 바꿈
+
+astro: Bruce McCandless II during EVA in 1984.jpg
+  사진 NASA · Public domain
+  https://commons.wikimedia.org/wiki/File:Bruce_McCandless_II_during_EVA_in_1984.jpg
+cat: Cat eyes up close (Unsplash).jpg
+  사진 Lucia Velez · CC0
+  https://commons.wikimedia.org/wiki/File:Cat_eyes_up_close_(Unsplash).jpg
+dancer: Ballet dancer in Matosinhos (Unsplash).jpg
+  사진 Miguel Salgado · CC0
+  https://commons.wikimedia.org/wiki/File:Ballet_dancer_in_Matosinhos_(Unsplash).jpg
+robot: Alex Knight 2017-01-30 (Unsplash).jpg
+  사진 Alex Knight · CC0
+  https://commons.wikimedia.org/wiki/File:Alex_Knight_2017-01-30_(Unsplash).jpg

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>움직이는 시스템</title>
+<meta name="claude:search" content="A design system shown as a moving poster. Machine-cut plates, white chevrons, barcodes, hexagons and thin construction lines drift upward on black and grey with fluorescent green as the one accent, while glass rings, a lens and a rock float in front and vertical strips of the picture glitch. One wheel notch, swipe or click jumps to the next rule: shape, type, colour, motion, controls. The last screen has working sliders and a switch for speed, distortion and the amount of green. Cyber, mecha motion graphic.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@100;300;700;800&display=swap">
+<style>
+:root{--bg:#262627;--ink:#fff;--green:#82ff22;--pad:24px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{background:var(--bg);overscroll-behavior:none}
+body{height:100vh;height:100dvh;overflow:hidden;color:var(--ink);font:300 16px/1.55 Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+b,h1,h2{font-weight:700}
+button,input{color:inherit;font:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+canvas{display:block}
+#gl{opacity:0;transition:opacity .35s}
+#flat,#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:pinch-zoom;cursor:pointer}
+header{position:fixed;z-index:3;left:var(--pad);right:var(--pad);top:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header h1{font:800 26px/44px "Saira Extra Condensed",sans-serif;letter-spacing:.02em;background:#000;padding:0 18px 0 14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#play{width:44px;height:44px;display:grid;place-items:center;background:#000;pointer-events:auto;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px))}
+#play i{width:12px;height:12px;background:var(--ink)}#play.off i{background:var(--green);clip-path:polygon(0 0,100% 50%,0 100%)}
+nav{position:fixed;z-index:3;right:var(--pad);top:50%;transform:translateY(-50%);background:#000;padding:10px 0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+nav button{display:block;width:44px;height:44px;font:300 20px/44px "Saira Extra Condensed",sans-serif;text-align:center;position:relative}
+nav button[aria-current=true]{font-weight:800;color:#000}
+nav button[aria-current=true]::before{content:"";position:absolute;z-index:-1;inset:6px 4px;background:var(--green);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+#card{position:fixed;z-index:2;left:var(--pad);bottom:var(--pad);width:min(400px,calc(100vw - 2*var(--pad)));background:#000;padding:24px 28px 28px 24px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px));transition:clip-path .28s cubic-bezier(.2,.8,.2,1),translate .4s cubic-bezier(.2,.8,.2,1)}
+body.busy #card{clip-path:polygon(0 0,0 0,0 0,0 100%,0 100%,0 100%);translate:-14px 0;transition-duration:.2s}
+#card h2{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin-bottom:8px;text-wrap:balance}
+#card p{word-break:keep-all;text-wrap:pretty}
+#more:not(:empty){margin-top:16px}
+.row{display:grid;grid-template-columns:44px 1fr 48px;gap:12px;align-items:center;font-size:14px;height:26px}
+.row i{height:10px;background:#1c1c1d}.row i::before{content:"";display:block;height:100%;width:var(--w,0%);background:var(--c);transition:width .25s}
+.row b{text-align:right}
+#graph{width:100%;height:84px}
+label{display:grid;grid-template-columns:44px 1fr 48px;gap:12px;align-items:center;min-height:44px;font-size:15px}
+label b{text-align:right}
+input[type=range]{appearance:none;width:100%;height:44px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--green) var(--v,50%),#5a5a5c 0)}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--green) var(--v,50%),#5a5a5c 0)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:28px;margin-top:-12px;background:#fff;clip-path:polygon(0 0,70% 0,100% 24%,100% 100%,30% 100%,0 76%)}
+input[type=range]::-moz-range-thumb{width:22px;height:28px;border:0;border-radius:0;background:#fff;clip-path:polygon(0 0,70% 0,100% 24%,100% 100%,30% 100%,0 76%)}
+input[type=checkbox]{appearance:none;width:64px;height:28px;background:#5a5a5c;position:relative;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));transition:background .15s}
+input[type=checkbox]::before{content:"";position:absolute;top:4px;left:4px;width:26px;height:20px;background:#fff;transition:left .18s cubic-bezier(.2,.8,.2,1)}
+input[type=checkbox]:checked{background:var(--green)}input[type=checkbox]:checked::before{left:34px;background:#000}
+#again{margin-top:10px;width:100%;height:48px;font-weight:700;color:#000;background:var(--green);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#again:hover{background:#fff}#again:active{translate:0 2px}
+@media(max-width:700px){:root{--pad:16px}#card{padding:18px 22px 22px 18px;width:calc(100vw - 32px)}#card h2{font-size:22px}body{font-size:15px}nav{top:calc(50% - 90px)}nav button{height:44px}}
+@media(max-height:560px){nav{top:64px;bottom:12px;transform:none;padding:4px 0}nav button{height:calc((100vh - 86px)/6);line-height:calc((100vh - 86px)/6);min-height:30px}#card{padding:14px 20px 18px 16px;width:min(340px,calc(100vw - 110px))}#card h2{font-size:19px;margin-bottom:4px}body{font-size:14px;line-height:1.45}#more:not(:empty){margin-top:8px}#graph{height:50px}label{min-height:36px}input[type=range]{height:36px}#again{height:40px;margin-top:4px}.row{height:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="flat" aria-hidden="true"></canvas><canvas id="gl" aria-hidden="true"></canvas>
+<header><h1>SYSTEM</h1><button id="play" aria-label="멈추기"><i></i></button></header>
+<nav id="nav" aria-label="규칙"></nav>
+<main id="card"><h2></h2><p></p><div id="more"></div></main>
+<script>
+{
+/* ── 내용: word 는 큰 얇은 글자, h 제목, p 설명, more 는 아래에 붙는 것 ── */
+const RULES = [
+  {word:'SYSTEM', h:'맞물려 움직이는 디자인 시스템', p:'모양, 글자, 색, 움직임, 조작. 다섯 가지 규칙이 한 몸처럼 맞물려 움직입니다.', more:''},
+  {word:'SHAPE', h:'모서리는 45도로만 깎는다', p:'판은 가로, 세로, 대각선만으로 그립니다. 그 위에 규칙 없이 생긴 돌을 하나 얹었습니다.', more:''},
+  {word:'TYPE', h:'굵거나, 얇거나', p:'굵은 글자는 이름을, 얇은 글자는 설명을 맡습니다. 중간 굵기는 없습니다.', more:''},
+  {word:'COLOR', h:'녹색은 봐야 할 곳에만', p:'바탕은 검정, 회색, 흰색. 지금 화면에서 색마다 차지하는 넓이를 재고 있습니다.', more:[['검정', '#fff3'], ['회색', '#77777a'], ['흰색', '#fff'], ['녹색', 'var(--green)']].map(([n, c]) => `<div class="row"><span>${n}</span><i style="--c:${c}"></i><b></b></div>`).join('')},
+  {word:'MOTION', h:'천천히 떠 있다가 한 번에', p:'평소에는 조금씩 흐르고, 넘어갈 때는 1.1초 안에 가운데를 가장 빠르게 지납니다. 아래는 최근 4초의 속도입니다.', more:'<canvas id="graph" role="img" aria-label="최근 4초의 화면 이동 속도"></canvas>'},
+  {word:'CONTROL', h:'직접 움직여 보기', p:'', more:`<label for="speed">속도<input id="speed" type="range" min="20" max="250" step="5"><b></b></label><label for="green">녹색<input id="green" type="range" min="0" max="100" step="5"><b></b></label><label for="warp">왜곡<input id="warp" type="checkbox"><b></b></label><button id="again">부품 다시 조립하기</button>`},
+];
+const GREEN = '#82ff22', GREY = '#262627', DARK = '#3d3d3f', TURN = 1100, STAY = 7500, N = RULES.length, FONT = '"Saira Extra Condensed",sans-serif';
+const $ = q => document.querySelector(q), mod = (a, n) => (a % n + n) % n, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, ease = t => (t = clamp(t), t < .5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4), out = t => 1 - (1 - clamp(t)) ** 4;
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const set = {speed:1, green:.4, warp:true};
+
+/* ── 부품 모양: r l d u 는 가로세로, e↗ f↘ g↙ h↖ 는 대각선. 숫자는 10칸 단위 ── */
+const SHAPES = {
+  arm:'r12 f14 d18 l5 d3 l4 u3 l3 h10 u8 h4', hook:'r8 f6 d10 f8 r20 e4 u6 r5 d12 g8 l26 h12 u14 h5',
+  block:'r30 f5 d8 r3 d10 l3 d14 d2 l3 u2 l2 d2 l3 u2 l2 d2 l3 u2 l2 d2 l3 u2 l2 d2 l3 u2 l2 l4 h6 u9 r4 u7 l4', claw:'r10 f5 d6 g5 d9 f10 r14 f4 d7 l22 h16',
+  slab:'r9 f34 d7 l9 h34', wing:'r40 f6 d5 l14 g5 d9 g6 l8 u5 h4 u4 l6 h8', key:'r6 d5 r4 u5 r16 f7 d16 g7 l8 u6 l5 d6 l7 h6', stem:'r7 d30 f9 r12 d7 l16 h12',
+};
+const D = {r:[1, 0], l:[-1, 0], d:[0, 1], u:[0, -1], e:[1, -1], f:[1, 1], g:[-1, 1], h:[-1, -1]}, PATH = {};
+for (const k in SHAPES) {
+  let x = 0, y = 0; const v = [[0, 0]]; for (const s of SHAPES[k].split(' ')) { const n = +s.slice(1) * 10; x += D[s[0]][0] * n; y += D[s[0]][1] * n; v.push([x, y]); }
+  const a = v.map(p => p[0]), b = v.map(p => p[1]), mx = (Math.min(...a) + Math.max(...a)) / 2, my = (Math.min(...b) + Math.max(...b)) / 2, p = new Path2D(); v.forEach(([x, y], i) => i ? p.lineTo(x - mx, y - my) : p.moveTo(x - mx, y - my)); p.closePath(); PATH[k] = p;
+}
+
+/* ── 화면마다 놓인 것들. x y 는 화면 가운데가 0, 끝이 ±1. z 는 깊이(클수록 빨리 지나감) ── */
+let seed = 0;
+const I = (k, x, y, o) => ({k, x, y, z:1, s:1, r:0, n:++seed, ...o});
+const plate = (shape, x, y, c, o) => I('plate', x, y, {shape, c, m:[1, 0], a:60, ...o});       // c: g 녹색(양 조절에 따라), k 검정, w 흰색, o 테두리만
+const SCENES = [
+  [ I('band', .1, -.2, {w:520, z:.7}), I('band', -.9, .4, {w:260, z:.75}), I('diamond', .02, .1, {w:430, z:.9}),
+    plate('slab', -.12, -.62, 'g', {s:1.1, g:.1, m:[1, 1], a:80}), plate('block', .42, .5, 'g', {s:1.25, g:.3, m:[0, 1], a:70}), plate('arm', .12, -.1, 'g', {s:1.5, g:.75, m:[1, 1], a:50}), plate('hook', .74, -.62, 'g', {s:1.1, g:.5, f:1, m:[-1, 0], a:90}), plate('wing', -.62, -.12, 'g', {s:.9, g:.95, m:[1, 0], a:80}),
+    plate('claw', .24, -.36, 'o', {s:1.7, z:1.05}), plate('key', -.42, .1, 'o', {s:1.5, z:.95}), I('chevron', .56, .12, {w:250, z:1.15}), I('horn', .2, .55, {w:210, r:1, z:1.1}),
+    I('hazard', .86, -.05, {h:330, z:1.1}), I('bars', -.3, -.55, {h:190, z:1.05}), I('big', -.92, -.36, {z:1.12, size:300}), I('word', .4, -.8, {z:1.2, size:120, bold:1}), I('log', -.5, -.9, {z:1.1}), I('hex', .3, .82, {z:1.2, m:[1, -1]}) ],
+  [ I('band', .5, .1, {w:620, z:.7}), I('band', -.55, -.5, {w:200, z:.75, r:1}), I('diamond', .58, -.2, {w:360, z:.9}),
+    plate('block', .04, -.44, 'g', {s:1.5, g:.65, m:[1, 0], a:80}), plate('stem', .5, .1, 'g', {s:1.5, g:.6, m:[0, 1], a:90}), plate('claw', .8, -.5, 'g', {s:1.3, g:.3, f:1, m:[1, 1], a:60}), plate('hook', -.52, -.6, 'g', {s:1.2, g:.9, m:[1, 0], a:70}), plate('slab', .2, .72, 'g', {s:1, g:.15, r:1, m:[-1, 1], a:80}),
+    plate('block', .1, -.36, 'o', {s:1.75, z:1.06}), plate('arm', -.34, .3, 'o', {s:1.6, z:.94}), I('horn', -.24, -.2, {w:230, z:1.12}), I('horn', .7, .5, {w:260, r:2, z:1.1}), I('chevron', .1, .62, {w:210, z:1.15, r:2}),
+    I('hazard', -.4, -.72, {h:260, z:1.1}), I('bars', .9, .2, {h:240, z:1.05}), I('big', .4, -.82, {z:1.12, size:300}), I('word', -.84, -.76, {z:1.2, size:290}), I('log', .3, .84, {z:1.1, flat:1}), I('hex', -.1, .86, {z:1.2, m:[-1, -1]}) ],
+  [ I('band', -.2, .1, {w:460, z:.7, r:1}), I('band', .85, -.3, {w:240, z:.75}), I('diamond', -.3, -.35, {w:400, z:.9}),
+    plate('key', .66, -.56, 'g', {s:1.6, g:.45, m:[0, 1], a:70}), plate('arm', -.56, -.5, 'g', {s:1.3, g:.7, r:3, m:[1, 1], a:60}), plate('wing', .5, .7, 'g', {s:1.5, g:.12, m:[1, 0], a:110}), plate('slab', .02, .5, 'g', {s:.9, g:.92, m:[1, 1], a:60}),
+    plate('wing', .56, .62, 'o', {s:1.75, z:1.06}), I('horn', .92, .2, {w:220, r:1, z:1.12}), I('hazard', .33, -.95, {h:240, z:1.1}), I('bars', -.86, -.6, {h:200, z:1.05}),
+    I('letter', -.26, .06, {t:'A', size:900, bold:1, z:1.04}), I('letter', .3, .06, {t:'a', size:900, z:1.08}), I('big', -.94, -.02, {z:1.12, size:260}), I('word', .7, -.8, {z:1.2, size:270}), I('log', -.7, -.94, {z:1.1}), I('hex', .62, .1, {z:1.2, m:[1, 1]}) ],
+  [ I('band', .2, .4, {w:560, z:.7}), I('band', -.7, -.2, {w:300, z:.75}), I('diamond', .3, -.1, {w:460, z:.9}),
+    plate('block', .56, -.4, 'g', {s:1.9, g:.7, r:2, m:[1, 0], a:60}), plate('hook', .1, .34, 'g', {s:1.7, g:.25, m:[1, 0], a:120}), plate('stem', -.5, -.6, 'g', {s:1.3, g:.3, r:2, m:[0, 1], a:80}), plate('claw', .86, .62, 'g', {s:1.6, g:.8, f:1, m:[0, 1], a:70}), plate('arm', -.12, -.72, 'k', {s:1.4, m:[1, 1], a:60}),
+    plate('hook', .16, .3, 'o', {s:2, z:1.06}), I('chevron', .3, .7, {w:280, z:1.15}), I('horn', -.3, -.3, {w:260, r:3, z:1.12}), I('hazard', .93, -.2, {h:380, z:1.1}), I('bars', -.02, -.2, {h:170, z:1.05}),
+    I('big', -.94, -.74, {z:1.12, size:300}), I('word', -.4, -.9, {z:1.2, size:300}), I('log', .5, .82, {z:1.1, flat:1}), I('hex', .82, .1, {z:1.2, m:[-1, 1]}) ],
+  [ I('band', -.1, -.4, {w:380, z:.7}), I('band', .6, .3, {w:380, z:.75}), I('diamond', .4, .3, {w:340, z:.9}), I('diamond', -.5, -.5, {w:260, z:.95}),
+    plate('slab', .1, -.5, 'g', {s:1.5, g:.05, m:[1, 1], a:200}), plate('slab', .36, -.3, 'g', {s:1.5, g:.45, m:[1, 1], a:260}), plate('slab', .62, -.1, 'g', {s:1.5, g:.8, m:[1, 1], a:200}), plate('wing', -.6, -.35, 'g', {s:1.2, g:.65, m:[1, 0], a:120}), plate('key', .84, .66, 'g', {s:1.4, g:.3, m:[1, 0], a:90}),
+    plate('slab', .3, -.2, 'o', {s:1.9, z:1.06, m:[1, 1], a:120}), I('chevron', .1, .2, {w:240, z:1.2}), I('chevron', .1, .42, {w:240, z:1.2}), I('chevron', .1, .64, {w:240, z:1.2}), I('horn', .9, -.6, {w:240, r:1, z:1.1}), I('hazard', -.28, -.9, {h:420, z:1.1}), I('bars', .56, .5, {h:260, z:1.05}),
+    I('big', -.94, -.12, {z:1.12, size:280}), I('word', .7, -.8, {z:1.2, size:270}), I('log', -.75, -.92, {z:1.1}), I('hex', .3, .86, {z:1.2, m:[1, -1]}) ],
+  [ I('band', .3, -.1, {w:480, z:.7, r:1}), I('band', -.8, .1, {w:260, z:.75}), I('diamond', .2, .05, {w:420, z:.9}),
+    plate('key', .3, .5, 'g', {s:1.9, g:.6, m:[1, 0], a:80}), plate('hook', .66, -.4, 'g', {s:1.4, g:.2, r:2, m:[0, 1], a:80}), plate('block', -.3, -.62, 'g', {s:1.2, g:.35, m:[1, 0], a:90}), plate('stem', .92, .5, 'g', {s:1.3, g:.75, f:1, m:[0, 1], a:80}), plate('claw', -.72, -.4, 'g', {s:1.1, g:.98, m:[1, 1], a:60}),
+    plate('key', .36, .44, 'o', {s:2.2, z:1.06}), I('chevron', .62, .16, {w:220, z:1.15, r:1}), I('horn', -.06, .3, {w:220, r:3, z:1.12}), I('horn', .14, -.66, {w:200, r:1, z:1.12}), I('hazard', .5, -.95, {h:280, z:1.1}), I('bars', .02, .7, {h:200, z:1.05}),
+    I('big', -.94, -.78, {z:1.12, size:280}), I('word', .7, -.84, {z:1.2, size:250}), I('log', -.34, -.94, {z:1.1}), I('hex', -.4, -.1, {z:1.2, m:[1, 1]}) ],
+];
+// 앞에 떠 있는 입체: 0 유리 고리, 1 돌, 2 돋보기 구슬, 3 유리 물방울, 4 이어진 고리, 5 유리 스위치
+const SOLID = [[.1, -.08, 250, 0], [-.1, .02, 230, 1], [-.2, .1, 235, 2], [.24, .02, 290, 3], [.46, .1, 270, 4], [.1, -.12, 300, 5]];
+
+/* ── 판 그리기(2D) ── */
+const flat = $('#flat'), c = flat.getContext('2d', {alpha:false}), glc = $('#gl');
+let W, H, dpr, S, hx, hy, cy, time = 0, cam = 0, vel = 0, from = 0, want = 0, t0 = -1e9, landed = 0, boom = 0, knob = 1, playing = true, dirty = true, nextAt = 0, mouse = [0, 0], lean = [0, 0];
+function size() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.7e6 / (W * H))); flat.width = glc.width = Math.round(W * dpr); flat.height = glc.height = Math.round(H * dpr);
+  S = Math.min(H / 1000, W / 760); hx = W / 2; hy = H / 2; cy = W < 700 ? H * .4 : hy; dirty = true;
+}
+const notch = (n, per) => { const t = time / per + hash(n) * 9, k = Math.floor(t), v = i => Math.floor(hash(n * 7.3 + i) * 4) / 3; return mix(v(k), v(k + 1), out((t - k) * per / .5)); };   // 덜컥 한 칸씩 옮겨 가는 값 0~1
+const place = (i, it) => { const tall = W < 700, low = !tall && H < 560; let {x, y} = it; if (it.k === 'big' && (tall || low)) { x = tall ? -.9 : -.94; y = tall ? -.62 : -.7; } if (it.k === 'word' && tall) { x = .48; y = -.6; } if (it.k === 'word' && low && x < 0) x = .62; return [hx + x * hx, cy + y * hy + (i - cam) * H * 1.12 * it.z]; };
+const at = (x, y, s = 1, r = 0, f = 0) => { const k = S * s * dpr, a = r * Math.PI / 2, q = Math.cos(a) * k, w = Math.sin(a) * k; c.setTransform(f ? -q : q, f ? -w : w, -w, q, x * dpr, y * dpr); };
+const DRAW = {
+  band(it, x, y) { at(x, y, 1, it.r); const L = 1800, w = it.w; c.fillStyle = '#000'; c.beginPath(); c.moveTo(-L, -L - w / 2); c.lineTo(L, L - w / 2); c.lineTo(L, L + w / 2); c.lineTo(-L, -L + w / 2); c.fill(); c.fillStyle = 'rgba(120,120,124,.16)'; c.beginPath(); c.moveTo(-L, L - w * .3); c.lineTo(L, -L - w * .3); c.lineTo(L, -L + w * .25); c.lineTo(-L, L + w * .25); c.fill(); },
+  plate(it, x, y, p) {
+    const v = (notch(it.n, 2.2 + hash(it.n) * 2) - .4) * it.a + p * it.a * 2.4 + ease(boom * 1.5 - hash(it.n + 9) * .5) * 1500 * (hash(it.n + 5) > .5 ? 1 : -1); x += it.m[0] * v * S; y += it.m[1] * v * S; at(x, y, it.s, it.r, it.f);
+    if (it.c === 'o') { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.3 / it.s; c.stroke(PATH[it.shape]); return; }
+    c.fillStyle = c.strokeStyle = it.c === 'k' ? '#000' : it.g < set.green ? GREEN : DARK; c.lineWidth = 9; c.fill(PATH[it.shape]); c.stroke(PATH[it.shape]);
+    c.save(); c.clip(PATH[it.shape]); c.fillStyle = it.c === 'g' && it.g < set.green ? 'rgba(0,60,0,.13)' : 'rgba(255,255,255,.05)'; const o = notch(it.n + 40, 3) * 160; c.beginPath(); c.moveTo(-300 + o, -260); c.lineTo(-120 + o, -260); c.lineTo(400 + o, 260); c.lineTo(220 + o, 260); c.fill(); c.restore();
+  },
+  chevron(it, x, y, p) { at(x, y + (notch(it.n, 1.8) - .5) * 46 * S, 1, it.r); const a = it.w, t = a * .42; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-a, a); c.lineTo(0, 0); c.lineTo(a, a); c.lineTo(a, a + t); c.lineTo(0, t); c.lineTo(-a, a + t); c.fill(); },
+  horn(it, x, y, p) { at(x, y, 1, it.r + ease(p + .5) - .5); const w = it.w * (.75 + .25 * notch(it.n, 2.6)); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.quadraticCurveTo(w * .12, w * .1, 0, w * 1.15); c.fill(); },
+  diamond(it, x, y, p) { at(x, y, 1, p * .5); const w = it.w; c.strokeStyle = GREEN; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -w); c.lineTo(w, 0); c.lineTo(0, w); c.lineTo(-w, 0); c.closePath(); const q = w * (.2 + .6 * notch(it.n, 2.4)); c.moveTo(-w, 0); c.lineTo(w, 0); c.moveTo(0, -w * 1.5); c.lineTo(0, w); c.moveTo(-q, q - w); c.lineTo(w - q, w - q); c.stroke(); c.fillStyle = GREEN; for (const [a, b] of [[0, -w], [w, 0], [0, w], [-w, 0], [q - w, 0]]) c.fillRect(a - 5, b - 5, 10, 10); },
+  hazard(it, x, y) { at(x, y); const w = 34, h = it.h * (.6 + .4 * notch(it.n, 2.8)), o = time * 26 % 40; c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.fillStyle = it.n % 2 ? GREEN : '#fff'; for (let j = -60; j < h + 40; j += 40) { const b = j + o; c.beginPath(); c.moveTo(0, b + 34); c.lineTo(w, b); c.lineTo(w, b + 20); c.lineTo(0, b + 54); c.fill(); } c.restore(); },
+  bars(it, x, y) { at(x, y); c.fillStyle = '#fff'; const k = Math.floor(time * 1.6 + it.n); for (let q = 0, j = 0; q < it.h; j++) { const a = 2 + Math.floor(hash(j * 3.1 + it.n + (j % 5 ? 0 : k)) * 5) * 3; if (j % 2) c.fillRect(0, q, 46, a); q += a + 1; } },
+  hex(it, x, y) { const e = notch(it.n, 2.6); c.lineWidth = 7; for (let j = 0; j < 6; j++) { const d = j * 26 * (.25 + e); at(x + it.m[0] * d * S, y + it.m[1] * d * S); c.strokeStyle = `rgba(150,150,152,${.9 - j * .12})`; c.beginPath(); for (let a = 0; a < 6; a++) c.lineTo(46 * Math.cos(a * Math.PI / 3), 46 * Math.sin(a * Math.PI / 3)); c.closePath(); c.stroke(); } },
+  big(it, x, y, p, i) { at(x, y); c.fillStyle = '#fff'; c.font = `800 ${it.size}px ${FONT}`; c.textBaseline = 'top'; c.fillText('00' + (i + 1), 0, 0); },
+  word(it, x, y, p, i) { at(x, y, 1, 1); c.fillStyle = it.bold ? GREEN : '#fff'; c.font = `${it.bold ? 800 : 100} ${it.size}px ${FONT}`; c.textBaseline = 'middle'; const w = RULES[i].word; c.fillText(w, 0, 0); if (it.bold) return; const e = c.measureText(w).width, h = it.size * .36, o = 14 + 34 * notch(it.n, 2); for (const [a, d] of [[-o, 1], [e + o, -1]]) { c.fillRect(a, -h, 14 * d, h * 2); c.beginPath(); c.moveTo(a, -h); c.lineTo(a + 60 * d, -h); c.lineTo(a, -h + 60); c.moveTo(a, h); c.lineTo(a + 60 * d, h); c.lineTo(a, h - 60); c.fill(); } },
+  letter(it, x, y) { at(x, y); c.fillStyle = '#fff'; c.font = `${it.bold ? 800 : 100} ${it.size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(it.t, 0, it.size * .33); c.textAlign = 'left'; },
+  log(it, x, y, p, i) { at(x, y, 1, it.flat ? 0 : 1); c.fillStyle = '#fff'; c.font = `300 21px ${FONT}`; c.textBaseline = 'top'; const f = v => v.toFixed(3).padStart(7, '0'), L = [`CAM ${f(mod(cam, N))}  SPEED ${f(Math.abs(vel))}  TIME ${time.toFixed(1)}`, `PLATES ${drawn}  GREEN ${Math.round(set.green * 100)}  STEP ${Math.round(notch(it.n, 2) * 3)}`, `NEXT ${playing ? Math.max(0, (nextAt - now) / 1000).toFixed(1) : 'STOP'}  RULE ${i + 1} OF ${N}`]; const n = reduce ? 99 : clamp(1.4 - Math.abs(p) * 3) * 48; L.forEach((s, j) => { s = s.slice(0, n); c.fillText(s, 0, j * 26); if (s && j === 2) c.fillRect(c.measureText(s).width + 6, j * 26 + 2, 9, 19); }); },
+};
+let drawn = 0, count = 0, now = 0;
+function scene() {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = GREY; c.fillRect(0, 0, flat.width, flat.height); c.lineJoin = 'round'; drawn = count; count = 0;
+  const b = Math.floor(cam), list = []; for (const i of [b - 1, b, b + 1, b + 2]) if (!(first && i < want)) for (const it of SCENES[mod(i, N)]) list.push([it, i]); list.sort((a, q) => a[0].z - q[0].z || a[0].n - q[0].n);
+  for (const [it, i] of list) { const [x, y] = place(i, it), R = (it.k === 'band' ? 2000 : 950) * S; if (y < -R || y > H + R) continue; count++; DRAW[it.k](it, x, y, i - cam, mod(i, N)); }
+}
+
+/* ── 유리·돌·일그러짐(WebGL2) ── */
+let gl, tex, P = {};
+const HEAD = `#version 300 es
+precision highp float;uniform sampler2D T;uniform vec2 res;uniform float time;out vec4 o;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 tx(vec2 p){return textureLod(T,p/res,0.).rgb;}
+`;
+const BASE = HEAD + `uniform float vel,on;uniform vec4 C[4],E[4];
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),d=vec2(0.);float w=0.,irid=0.,u=res.y/900.;
+  for(int i=0;i<4;i++){float a=C[i].z*on;if(a<=0.||abs(p.x-C[i].x)>C[i].y)continue;float y=(p.y-E[i].x)/E[i].y,m=a*smoothstep(1.,.55,abs(y)+.35*(ns(vec3(p.x*.05/u,p.y*.01/u,time))-.5));
+    float n=ns(vec3(p.x*.035/u,p.y*.009/u-time*1.3,time*.7)),q=ns(vec3(p.x*.016/u+7.,p.y*.03/u,time*1.1));
+    d+=vec2((q-.5)*46.*u,(n-.5)*300.*u+(ns(vec3(p.x*.12/u,p.y*.02/u,time*2.))-.5)*70.*u)*m;if(E[i].z>.5)d.y+=(E[i].x-p.y)*.93*min(1.,m*1.6);w=max(w,m);irid+=m*pow(abs(n-q),2.);}
+  float v=vel*res.y*.0045*on;vec3 col=vec3(tx(p+d*.93+vec2(0,v)).r,tx(p+d).g,tx(p+d*1.07-vec2(0,v)).b);
+  col+=irid*(.62+.38*cos(6.283*(irid*2.+vec3(0.,.33,.67))))*w*.8;
+  vec3 b=textureLod(T,p/res,4.).rgb+textureLod(T,p/res,5.5).rgb;col+=vec3(.35,1.,.1)*max(0.,b.g-max(b.r,b.b)*1.05)*.11;o=vec4(col,1.);}`;
+/* 입체는 모양마다 작은 셰이더 하나: 0 고리, 1 돌, 2 구슬, 3 물방울, 4 이어진 고리, 5 스위치 */
+const SDF = [
+  `return tor(q,.68,.27);`,
+  `float d=length(q*vec3(1.,1.22,1.08))-.74;d+=(ns(q*2.1+3.)-.5)*.5+(ns(q*5.3)-.5)*.18+(ns(q*13.)-.5)*.05;d=max(d,dot(q,vec3(.82,.53,.2))-.46);d=max(d,dot(q,vec3(-.57,.3,.76))-.5);return max(d,dot(q,vec3(.2,-.9,.38))-.42)*.55;`,
+  `return length(q)-.92;`,
+  `float t=time*.7,d=length(q-vec3(.42*sin(t),.3*cos(t*1.3),0.))-.42;d=smn(d,length(q-vec3(-.45*cos(t*.8),-.28*sin(t),.1))-.36,.34);return smn(d,length(q-vec3(.1*sin(t*1.7),.5*sin(t*.9+2.),-.1))-.28,.34);`,
+  `return min(tor(q+vec3(.34,0,0),.5,.14),tor((q-vec3(.34,0,0)).xzy,.5,.14));`,
+  `q.x-=clamp(q.x,-.5,.5);return length(q)-.42;`];
+const STONE = `float g=smoothstep(.22,.78,ns(lp*11.)*.45+ns(lp*31.)*.33+ns(lp*74.)*.22);vec3 bp=vec3(ns(lp*22.),ns(lp*22.+9.),.5)+vec3(ns(lp*58.),ns(lp*58.+5.),.5)-1.;
+  float l=max(dot(normalize(n+bp*.95),normalize(vec3(-.55,.65,.52))),0.),b=max(dot(n,normalize(vec3(.6,-.7,.2))),0.);o=vec4(vec3(.8,.77,.84)*(.09+1.35*l)*(.42+.85*g)+vec3(.51,1.,.13)*b*.22*g,1.);`;
+const GLASS = k => `float f=pow(1.-clamp(n.z,0.,1.),2.4);vec2 off=vec2(-n.x,n.y)*O.z*${k === 2 ? '(.46+.06*n.z)' : '(.5-.175*n.z)'};vec3 g=vec3(tx(p+off*.96).r,tx(p+off).g,tx(p+off*1.045).b)*${k === 2 ? '.86' : '.94'};
+  ${k === 5 ? `vec3 bc=vec3(mix(-.5,.5,knob),0,0),oc=ro-bc;float bb=dot(oc,rd),e=bb*bb-dot(oc,oc)+.09;if(e>0.){vec3 bn=M*normalize(ro+rd*(-bb-sqrt(e))-bc);g=mix(vec3(.92),vec3(.51,1.,.13),knob)*(.35+.75*max(dot(bn,normalize(vec3(-.5,.65,.6))),0.));}else g*=.8;` : ''}
+  vec3 r=reflect(vec3(0,0,-1),n),ir=.5+.5*cos(6.283*(vec3(0.,.33,.67)+f*1.3+n.x*.5+n.y*.3+time*.05));float box=smoothstep(.1,.0,abs(r.x+.52)-.2)*smoothstep(.1,.0,abs(r.y-.5)-.26)+.7*smoothstep(.06,.0,abs(r.x-.72)-.05)*smoothstep(.3,.0,abs(r.y+.05)-.45);
+  o=vec4(g*(1.-.5*f)+f*(.28+.5*ir)*.75+box*.85+.03,1.);`;
+const BODY = k => HEAD + `uniform vec4 O;uniform mat3 M;uniform float knob;
+float tor(vec3 q,float R,float r){return length(vec2(length(q.xz)-R,q.y))-r;}
+float smn(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float map(vec3 q){${SDF[k]}}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),c=(p-O.xy)/O.z*vec2(1,-1);if(dot(c,c)>1.9)discard;
+  vec3 ro=vec3(c,1.6)*M,rd=vec3(0,0,-1)*M;float t=0.,mn=9.,s=1.;for(int j=0;j<${k === 1 ? 72 : 48};j++){s=map(ro+rd*t);mn=min(mn,s);if(s<.002||t>3.2)break;t+=s;}
+  if(s>=.002&&mn>.004){float e=1.6/O.z;o=vec4(vec3(${k === 1 ? '.12' : '.75'}),mn<e?(1.-mn/e)*.6:0.);return;}
+  vec3 lp=ro+rd*t,ln=vec3(0.);for(int i=0;i<4;i++){vec3 e=vec3(i==0||i==3?1.:-1.,i==1||i==3?1.:-1.,i==2||i==3?1.:-1.);ln+=e*map(lp+e*.004);}vec3 n=M*normalize(ln);
+  ${k === 1 ? STONE : GLASS(k)}}`;
+function setup() {
+  gl = glc.getContext('webgl2', {alpha:false, antialias:false, powerPreference:'high-performance'}); if (!gl) return glc.style.display = 'none';
+  const ext = gl.getExtension('KHR_parallel_shader_compile'), make = (name, frag) => {                 // 뒤에서 준비하고 되는 것부터 쓴다
+    const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, `#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`], [gl.FRAGMENT_SHADER, frag]].map(([t, s]) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(p, q); return q; }); gl.linkProgram(p);
+    (function wait() { if (!gl) return; if (ext && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) return setTimeout(wait, 40); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return console.error(gl.getShaderInfoLog(sh[1]) || gl.getProgramInfoLog(p)); P[name] = {p, u:new Proxy({}, {get:(o, n) => o[n] ??= gl.getUniformLocation(p, n)})}; dirty = true; })();
+  };
+  gl.bindVertexArray(gl.createVertexArray()); tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); make('base', BASE); SDF.forEach((_, k) => make(k, BODY(k)));
+}
+const strips = [0, 1, 2, 3].map(i => ({n:i * 17, a:0, b:0, x:0, w:0, y:0, h:1, q:0, p:1}));
+function warp(u) {                                 // 세로로 일그러지는 띠: 잠깐 나타났다 사라지고, 빨리 움직일수록 세다
+  const C = [], E = [], fast = clamp(Math.abs(vel) / 1.6);
+  strips.forEach((s, i) => { if (time > s.b) { s.n++; s.a = time + hash(s.n) * (i ? 1.6 : .3); s.b = s.a + .5 + hash(s.n + .3) * 1.7; s.x = .28 + hash(s.n + .5) * .66; s.w = .012 + hash(s.n + .7) ** 2 * .06; s.y = hash(s.n + .2); s.h = .25 + hash(s.n + .9) * .5; s.q = hash(s.n + .4) > .62 ? 1 : 0; s.p = .35 + hash(s.n + .6) * .65; }
+    const l = clamp((time - s.a) / (s.b - s.a)), k = Math.sin(Math.PI * l) * s.p * (i < 2 ? 1 : fast) + fast * .5 * (time > s.a ? 1 : 0); C.push(s.x * W * dpr, Math.max(s.w * W, 14) * dpr * (1 + fast), k, 0); E.push(s.y * H * dpr, s.h * H * dpr, s.q, 0); });
+  gl.uniform4fv(u.C, C); gl.uniform4fv(u.E, E);
+}
+const mul = (a, b) => [0, 1, 2].flatMap(c => [0, 1, 2].map(r => a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]));
+const rot = (x, y, z) => { const [a, b, d, e, f, g] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)]; return mul(mul([1, 0, 0, 0, a, b, 0, -b, a], [d, 0, -e, 0, 1, 0, e, 0, d]), [f, g, 0, -g, f, 0, 0, 0, 1]); };
+const use = q => { gl.useProgram(q.p); gl.uniform2f(q.u.res, glc.width, glc.height); gl.uniform1f(q.u.time, time); return q.u; };
+function post() {
+  const w = glc.width, h = glc.height; gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flat); gl.generateMipmap(gl.TEXTURE_2D);
+  let u = use(P.base); warp(u); gl.uniform1f(u.vel, clamp(vel, -3, 3)); gl.uniform1f(u.on, set.warp && !reduce ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.enable(gl.SCISSOR_TEST);
+  for (const i of [-1, 0, 1].map(d => Math.round(cam) + d)) {
+    if (first && i < want) continue;
+    const [x, y, r, k] = SOLID[mod(i, N)], R = r * S * dpr, X = (hx + (W < 700 && k === 2 ? .12 : x) * hx + lean[0] * 26 + Math.sin(time * .5 + k) * 12 * S) * dpr, Y = (cy + y * hy * (W < 700 ? .8 : 1) + (i - cam) * H * 1.5 + lean[1] * 26 + Math.sin(time * .8 + k * 2) * 16 * S) * dpr, t = time * .55 + (i - cam) * 2.4, q = Math.ceil(R * 1.38);
+    if (!P[k] || Y < -q || Y > h + q) continue; u = use(P[k]); gl.uniform4f(u.O, X, Y, R, 0); gl.uniform1f(u.knob, knob); gl.uniformMatrix3fv(u.M, false, k === 5 ? rot(.25 * Math.sin(t) + .15, .5 * Math.sin(t * .8), .3 + (i - cam)) : k === 2 || k === 3 ? rot(0, 0, 0) : rot(1.05 + t * .7, t, .4 * t));
+    gl.scissor(X - q | 0, h - Y - q | 0, q * 2, q * 2); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.disable(gl.SCISSOR_TEST);
+}
+
+/* ── 넘기기와 설명 ── */
+let filled = -1, filler, queued = -1, first = true;   // first: 처음 들어올 때는 앞 화면을 그리지 않는다
+function go(n, auto) {
+  if (n === want || performance.now() - t0 < TURN) return; queued = -1; first = false; from = cam; want = n; t0 = performance.now(); if (reduce) { cam = n; t0 = -1e9; landed = time; } nextAt = t0 + TURN + STAY; dirty = true; mark(); auto || link();
+  document.body.classList.add('busy'); clearTimeout(filler); filler = setTimeout(() => { fill(); document.body.classList.remove('busy'); }, reduce ? 0 : TURN * .62);
+}
+const link = () => { const h = '#00' + (mod(want, N) + 1); if (location.hash !== h) try { history.replaceState(null, '', h); } catch { location.hash = h; } };
+const jump = i => { if (performance.now() - t0 < TURN) return queued = i; const c0 = mod(want, N); let d = i - c0; if (d > N / 2) d -= N; if (d < -N / 2) d += N; go(want + d); };
+const mark = () => [...$('#nav').children].forEach((b, i) => b.setAttribute('aria-current', i === mod(want, N)));
+function fill() {
+  const i = mod(want, N), r = RULES[i]; if (filled === i) return; filled = i; $('#card h2').textContent = r.h; $('#card p').textContent = r.p; $('#card p').hidden = !r.p; $('#more').innerHTML = r.more; if (i !== 5) return;
+  const bind = (id, v, show, use) => { const e = $('#' + id), b = e.nextElementSibling, f = () => { const n = e.type === 'checkbox' ? e.checked : +e.value; use(n); b.textContent = show(n); if (e.max) e.style.setProperty('--v', (n - e.min) / (e.max - e.min) * 100 + '%'); dirty = true; hold(); }; if (e.type === 'checkbox') e.checked = v; else e.value = v; e.oninput = f; f(); };
+  bind('speed', set.speed * 100, n => (n / 100).toFixed(2) + '배', n => set.speed = n / 100); bind('green', set.green * 100, n => n + '%', n => set.green = n / 100); bind('warp', set.warp, n => n ? '켬' : '끔', n => set.warp = n);
+  $('#again').onclick = () => { boom = boom || 1; dirty = true; hold(); if (reduce) boom = 0; };
+}
+const hold = () => nextAt = Math.max(nextAt, performance.now() + STAY * 1.6);
+
+/* 화면에서 색마다 차지하는 넓이 */
+const tiny = document.createElement('canvas'); tiny.width = 64; tiny.height = 36; const tc = tiny.getContext('2d', {willReadFrequently:true}); let measured = 0;
+function measure() {
+  tc.drawImage(flat, 0, 0, 64, 36); const d = tc.getImageData(0, 0, 64, 36).data, n = [0, 0, 0, 0]; for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]]; n[g - b > 50 ? 3 : g > 170 ? 2 : g > 18 ? 1 : 0]++; }
+  const p = n.map(v => Math.round(v / 23.04)); p[1] = 100 - p[0] - p[2] - p[3]; document.querySelectorAll('.row').forEach((e, i) => { e.children[1].style.setProperty('--w', p[i] + '%'); e.children[2].textContent = p[i] + '%'; });
+}
+const trace = [];
+function graph() {
+  const g = $('#graph'), w = g.clientWidth, h = g.clientHeight, top = Math.max(3.7, ...trace.map(q => q[1])); if (!w) return; if (g.width !== Math.round(w * 2)) { g.width = w * 2; g.height = h * 2; } const x = g.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, w, h); x.fillStyle = '#5a5a5c'; x.fillRect(0, h - 1, w, 1);
+  x.strokeStyle = GREEN; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); trace.forEach(([t, v], i) => { const X = w - 6 - (now - t) / 4000 * (w - 6), Y = h - 4 - v / top * (h - 12); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); const e = trace.at(-1); if (e) { x.fillStyle = '#fff'; x.fillRect(w - 10, h - 8 - e[1] / top * (h - 12), 8, 8); }
+}
+
+let last = performance.now();
+function frame(n) {
+  const real = Math.min(.05, (n - last) / 1000), dt = real * set.speed; last = now = n; const p = (n - t0) / TURN, turning = p < 1;
+  if (playing && !reduce) time += dt; const old = cam;
+  if (turning) { cam = mix(from, want, ease(p)); landed = time; } else if (!reduce) { const s = time - landed; cam = want + .011 * (s - 1 + Math.exp(-s)); }   // 도착한 뒤에도 조금씩 흐른다
+  const nv = real ? (cam - old) / real : 0; vel = mix(vel, nv, turning ? .5 : .2); boom = Math.max(0, boom - real / 1.3); knob = mix(knob, +set.warp, reduce ? 1 : .18); lean = lean.map((v, i) => mix(v, mouse[i], .06));
+  trace.push([n, Math.abs(nv)]); while (trace.length && n - trace[0][0] > 4100) trace.shift();
+  if (!turning && queued >= 0) { const q = queued; queued = -1; jump(q); }
+  if (playing && !reduce && !turning && n > nextAt) go(want + 1, true);
+  if (playing && !reduce || turning || boom || dirty) { dirty = boom > 0 || Math.abs(knob - set.warp) > .01; scene(); if (gl && P.base) { post(); if (!glc.style.opacity) glc.style.opacity = 1; } if (filled === 3 && n - measured > 250) { measured = n; measure(); } if (filled === 4) graph(); }
+  requestAnimationFrame(frame);
+}
+
+/* ── 마우스·손가락·키 ── */
+let wheel = 0, down = null;
+addEventListener('wheel', e => { const more = e.timeStamp - wheel < 160; wheel = e.timeStamp; if (more || e.ctrlKey || Math.abs(e.deltaY) < 4) return; go(want + Math.sign(e.deltaY)); }, {passive:true});
+for (const el of [flat, glc]) el.addEventListener('pointerdown', e => { if (!e.button) down = [e.clientX, e.clientY]; });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = [e.clientX / W * 2 - 1, e.clientY / H * 2 - 1]; });
+addEventListener('pointerup', e => { if (!down) return; const x = e.clientX - down[0], y = e.clientY - down[1]; down = null; const m = Math.abs(x) > Math.abs(y) ? x : y; go(want + (Math.abs(m) > 30 && m > 0 ? -1 : 1)); });
+addEventListener('pointercancel', () => down = null);
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input')) return; const k = e.key, d = {ArrowDown:1, ArrowRight:1, PageDown:1, ArrowUp:-1, ArrowLeft:-1, PageUp:-1}[k]; if (d) go(want + d); else if (k === ' ' && !e.target.matches('button')) go(want + (e.shiftKey ? -1 : 1)); else if (k >= '1' && k <= '6') jump(k - 1); else return; if (k !== ' ' || d || !e.target.matches('button')) e.preventDefault(); });
+$('#card').addEventListener('pointerdown', () => mod(want, N) === 5 && hold());
+$('#play').onclick = () => { playing = !playing; $('#play').classList.toggle('off', !playing); $('#play').ariaLabel = playing ? '멈추기' : '움직이기'; nextAt = performance.now() + STAY; dirty = true; };
+$('#nav').innerHTML = RULES.map((r, i) => `<button aria-label="${i + 1}번 ${r.h}">${i + 1}</button>`).join(''); $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) jump([...b.parentNode.children].indexOf(b)); };
+const read = () => { const m = location.hash.match(/^#00([1-6])$/); return m ? m[1] - 1 : 0; };
+addEventListener('hashchange', () => jump(read())); addEventListener('resize', size);
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; glc.style.display = 'none'; dirty = true; });
+if (reduce) $('#play').hidden = true, $('#play').style.display = 'none';
+size(); want = read(); cam = from = reduce ? want : want - .9; mark(); fill(); try { setup(); } catch (e) { console.error(e); gl = null; glc.style.display = 'none'; }
+if (!reduce) t0 = performance.now(); nextAt = performance.now() + TURN + STAY; document.fonts.load('800 100px "Saira Extra Condensed"'); document.fonts.load('100 100px "Saira Extra Condensed"'); document.fonts.load('300 20px "Saira Extra Condensed"').then(() => dirty = true); document.fonts.ready.then(() => dirty = true);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

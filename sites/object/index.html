@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오브젝트 데이터베이스</title>
+<meta name="claude:search" content="A black product database where every record draws itself. Each row (human head form, running shoe, headphones, lamp, chair, teapot, camera, watch) becomes a glowing wireframe of thin section lines and a glitching point cloud scan, with numbered blue tracking points tied to its measurements. It keeps moving by itself: the head blinks, talks and smiles, products open into parts, a scan line sweeps up and down, and the next object arrives every few seconds. Scroll, swipe or click for the next object, drag to turn it, or open the index to search, filter and sort the table. Technical x-ray poster, 3D scan archive.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+:root{--bg:#050506;--ink:#f2f2f2;--dim:#9a9a9e;--line:#3a3a3e;--blue:#1f35ff;--pad:24px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{background:var(--bg);overscroll-behavior:none}
+body{height:100vh;height:100dvh;overflow:hidden;color:var(--ink);font:300 13px/1.45 Archivo,Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+b,th,h1,h2{font-weight:700}
+a,button,input{color:inherit;font:inherit;background:none;border:0;text-align:left}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+#gl,#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{cursor:grab;touch-action:pinch-zoom}#gl:active{cursor:grabbing}#ov{pointer-events:none}
+.at{position:fixed;z-index:2;pointer-events:none}.at button,.at input,.at tr{pointer-events:auto}
+
+header.at{left:var(--pad);right:var(--pad);top:10px;display:flex;align-items:center;gap:22px}
+header h1{font-size:15px;font-stretch:125%;margin-right:auto;letter-spacing:.01em}
+header button{min-height:44px;min-width:44px;padding:0 4px;font-size:15px}
+header button[aria-pressed=true]{font-weight:700}
+#play{display:grid;place-items:center end}#play i{width:11px;height:11px;background:var(--ink)}#play.off i{clip-path:polygon(0 0,100% 50%,0 100%)}
+
+#log{left:var(--pad);top:84px;width:220px;padding-left:12px;border-left:1px solid var(--ink);font-size:12px;line-height:1.42;white-space:pre-line}
+#recs{left:var(--pad);top:248px;width:220px;list-style:none}
+#recs button{display:grid;grid-template-columns:52px 1fr;width:100%;min-height:29px;align-items:center;color:var(--dim)}
+#recs button:hover{color:var(--ink)}
+#recs [aria-current]{color:var(--ink);font-weight:700}
+#side{right:var(--pad);top:84px;width:250px}
+#side p{font-size:16px;line-height:1.45;margin-bottom:26px;word-break:keep-all}
+#side .note{font-size:12px;margin:12px 0 0;color:var(--dim)}
+#pts{width:100%;border-collapse:collapse}
+#pts td{padding:7px 0;border-top:1px solid var(--line)}#pts td:first-child{width:64px;color:var(--dim)}#pts td:last-child{text-align:right;font-weight:700}
+#pts tr:hover td,#pts tr.on td{color:var(--ink);border-color:var(--ink)}#pts tr.on td:first-child,#pts tr:hover td:first-child{color:#8e9bff}
+#name{left:calc(50% + 1.4vw);bottom:86px;padding-left:1.4vw;border-left:1px solid var(--ink)}
+#name h2{font-size:clamp(44px,min(5.7vw,10vh),112px);line-height:.88;font-stretch:125%;letter-spacing:-.01em}
+#row{left:var(--pad);right:var(--pad);bottom:18px;display:grid;grid-template-columns:.7fr 1.5fr .8fr .7fr 1.7fr .9fr 1.6fr;gap:0 18px;padding-top:9px;border-top:1px solid var(--line)}
+#row dt{font-size:12px;color:var(--dim)}#row dd{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#schema{left:var(--pad);bottom:86px;width:220px;height:74px}
+
+/* 목록 */
+#index{left:var(--pad);top:76px;bottom:22px;width:min(62vw,1040px);display:flex;flex-direction:column;pointer-events:auto}
+#sql{font-size:clamp(17px,1.65vw,27px);line-height:1.3;font-stretch:112%;margin-bottom:20px;overflow-wrap:anywhere}#sql b{font-weight:700}
+#tools{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-bottom:12px}
+#tools button{min-height:44px;color:var(--dim);font-size:15px}#tools button:hover,#tools [aria-pressed=true]{color:var(--ink)}#tools [aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#q{flex:1 1 170px;min-height:44px;font-size:16px;border-bottom:1px solid var(--dim);border-radius:0}#q:focus{outline:0;border-color:var(--ink)}#q::placeholder{color:var(--dim)}
+#scroll{overflow:auto;flex:1;overscroll-behavior:contain}
+#list{width:100%;border-collapse:collapse;font-size:15px}
+#list th{position:sticky;top:0;background:var(--bg);font-weight:300}#list th button{min-height:44px;width:100%;color:var(--dim);font-size:13px}#list th[aria-sort] button{color:var(--ink);font-weight:700}
+#list th[aria-sort=ascending] button::after{content:" ↑"}#list th[aria-sort=descending] button::after{content:" ↓"}
+#list td{padding:0 14px 0 0;height:clamp(44px,6.6vh,64px);border-top:1px solid var(--line);cursor:pointer}
+#list td:first-child,#list th:first-child{padding-left:10px}
+#list tr:last-child td{border-bottom:1px solid var(--line)}
+#list td:nth-child(2) b{font-size:clamp(16px,1.5vw,22px);font-stretch:125%;display:block;line-height:1.15}#list td:nth-child(2) button{width:100%}
+#list tbody tr:hover,#list tbody tr.on{background:var(--ink);color:#050506}#list tbody tr:hover .bar,#list tbody tr.on .bar{background:#050506}
+.bar{display:block;height:2px;background:var(--ink);margin-top:4px;min-width:2px}
+#none{padding:26px 10px;font-size:17px}
+body.index #log,body.index #recs,body.index #side,body.index #row,body.index #schema,body.index #name{display:none}
+#name span{display:inline-block;animation:wide 2.4s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.4s)}
+@keyframes wide{0%,15%{font-stretch:125%}100%{font-stretch:68%}}
+body.still #name span{animation-play-state:paused}
+body.busy #name h2,body.busy #side,body.busy #row dd{opacity:0}
+#name h2,#side,#row dd{transition:opacity .25s}
+#note{color:var(--dim)}
+
+@media(max-width:1100px),(max-aspect-ratio:1/1){
+  #recs,#schema{display:none}#log{width:180px}#side{width:220px}#row{grid-template-columns:repeat(4,1fr);row-gap:8px}#row div:nth-child(1),#row div:nth-child(3){display:none}#row div:nth-child(7){display:none}
+}
+@media(max-aspect-ratio:1/1){
+  #log{top:66px;max-height:34px;overflow:hidden}
+  body.index #gl,body.index #ov{visibility:hidden}
+  #name{left:var(--pad);bottom:auto;top:calc(var(--mid) - 1.3em);border:0;padding:0}#name h2{font-size:clamp(38px,min(13.2vw,8.4vh),110px)}
+  #side{left:var(--pad);right:var(--pad);width:auto;top:calc(var(--mid) + min(23vw,14.8vh))}
+  #side p{font-size:15px;margin-bottom:12px;max-width:34em}#list td:nth-child(2),#list th:nth-child(2){padding-left:10px}
+  #pts,#pts tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#pts tr{display:flex;border-top:1px solid var(--line);padding:6px 0;gap:8px}#pts td{border:0;padding:0}#pts td:first-child{display:none}#pts td:last-child{margin-left:auto}
+  #pts,#pts tr{grid-column:auto}#pts{display:block}
+  #index{width:auto;right:var(--pad);background:var(--bg)}
+  #list th:nth-child(1),#list td:nth-child(1),#list th:nth-child(5),#list td:nth-child(5),#list th:nth-child(7),#list td:nth-child(7){display:none}#list td{height:58px;padding-right:8px}
+}
+@media(max-width:600px){:root{--pad:18px}#row{display:none}header{gap:14px!important}}
+@media(max-width:380px){header h1{font-size:13px}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#log,#row,#schema,#recs{display:none}#side{top:58px;width:230px}#side p{font-size:14px;margin-bottom:8px}#pts td{padding:3px 0}#name{left:var(--pad);bottom:16px;border:0;padding:0}#index{top:52px;bottom:6px}#sql{display:none}#list td{height:44px}#tools{margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="busy">
+<canvas id="gl" aria-label="제품 그림. 누르면 다음 제품, 끌면 돌아갑니다" role="img"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+<header class="at"><h1 lang="en">Object Database</h1><button type="button" id="b-obj" aria-pressed="true">제품</button><button type="button" id="b-idx" aria-pressed="false">목록</button><button type="button" id="play" aria-label="움직임 멈춤"><i></i></button></header>
+<main>
+  <p id="log" class="at" lang="en" aria-live="off"></p>
+  <ol id="recs" class="at"></ol>
+  <section id="side" class="at"><p id="text"></p><table id="pts"><tbody></tbody></table><p class="note">수치는 모두 예시입니다.</p></section>
+  <div id="schema" class="at"></div>
+  <div id="name" class="at"><h2 lang="en"></h2></div>
+  <dl id="row" class="at"></dl>
+  <section id="index" class="at" aria-label="제품 목록" hidden>
+    <p id="sql" lang="en"></p>
+    <div id="tools"></div>
+    <div id="scroll"><table id="list"><thead><tr></tr></thead><tbody></tbody></table><p id="none" hidden>맞는 제품이 없습니다.</p></div>
+    <p id="note">수치는 모두 예시입니다.</p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="head.js"></script>
+<script src="geo.js"></script>
+<script>
+{
+const N = 40000, TURN = 1500, STAY = 9000;        // 스캔 점 수, 제품이 바뀌는 시간, 한 제품에 머무는 시간 ms
+const $ = q => document.querySelector(q), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, mod = (n, m) => (n % m + m) % m;
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, num = v => v.toLocaleString('ko-KR'), pid = (r, i) => r.id + String(i + 1).padStart(2, '0');
+
+/* ── 그리기 준비 ── */
+const cv = $('#gl'), ov = $('#ov'), o = ov.getContext('2d'), gl = cv.getContext('webgl2', {antialias:true, alpha:false, powerPreference:'high-performance'});
+const V3 = `#version 300 es
+precision highp float;uniform mat3 R;uniform vec2 res,off;uniform float S;
+float h(float n){return fract(sin(n*12.9898)*43758.5453);}
+uniform vec3 ex;
+vec4 put(vec3 v){float k=6.5/(6.5-v.z);return vec4((off+v.xy*S*k)/res*2.-1.,-v.z*.3,1.);}`;
+const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;out vec4 c;' + f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } ['a', 'an', 'b', 'bn', 'd0', 'd1', 'd2'].forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const u = {}; return {p, u:n => u[n] ??= gl.getUniformLocation(p, n)}; };
+let LINE, DOT, POST;
+function setup() {
+  LINE = prog(V3 + `in vec3 a,an,d0,d1,d2;uniform float lo,hi;out float y,z,f;void main(){f=dot(an,an)<.1?1.:.1+1.15*smoothstep(-.15,.45,(R*an).z);vec3 v=R*(a+ex.x*d0+ex.y*d1+ex.z*d2);y=a.y;z=v.z;gl_Position=put(v);}`,
+    `in float y,z,f;uniform float lo,hi,A;void main(){if(y<lo||y>hi)discard;float g=smoothstep(.12,0.,min(y-lo,hi-y));c=vec4((A*(.34+.5*smoothstep(-.8,.8,z))+g*.5)*f);}`);
+  DOT = prog(V3 + `in vec3 a,an,b,bn,d0,d1,d2;uniform float t,T,scat,px;out float s;
+    void main(){float i=float(gl_VertexID),r=h(i),q=h(i+7.3),w=h(i+3.1),e=smoothstep(r*.45,r*.45+.55,t),f=sin(3.14159*e);
+    vec3 v=R*(mix(a,b+ex.x*d0+ex.y*d1+ex.z*d2,e)+f*(vec3(q,w,h(i+1.7))-.5)*1.1),n=R*normalize(mix(an,bn,e)+1e-4);
+    float g=smoothstep(-.1,.75,v.x+.25*(w-.5))*step(.42,q)*scat,k=fract(T*(.05+.07*w)+r);k*=k;
+    v.x+=g*k*1.25;v.y+=g*k*(q-.7)*.5;v.z+=g*k*(w-.5)*.6;
+    float l=max(dot(n,normalize(vec3(-.5,.62,.6))),0.);s=(.17+1.05*pow(l,1.2)+.25*pow(1.-abs(n.z),3.))*(1.-.75*g*k);
+    if(n.z<0.&&f<.08&&g*k<.03)s=0.;gl_Position=s>0.?put(v):vec4(3.);gl_PointSize=px*(1.+.45*v.z)*(1.-.35*k*g);}`,
+    `in float s;void main(){vec2 q=gl_PointCoord;if(abs(q.y-.5)>.4)discard;c=vec4(s*(q.y<.62?1.:.4));}`);
+  POST = prog(`#version 300 es
+    void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,
+    `uniform sampler2D tx;uniform vec2 res,mouse,cell;uniform vec4 bar;uniform vec2 M;uniform float k1,k2,G,flood,lens,scan;
+    float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+    void main(){vec2 p=gl_FragCoord.xy,q=p,e=floor(p/cell),b=floor(p/(cell*vec2(2.,2.)));float gain=1.;
+    if(h(e+k1)<G)q+=(vec2(h(e+k1+.31),h(e+k1+.77))-.5)*cell*vec2(2.6,1.6);
+    bool dot=h(b+k2)*.75+h(e+k2+.5)*.25<((e.y+.5+(h(e+9.)-.5)*1.6)*cell.y<scan?M.x:M.y);vec2 m=abs((e+.5)*cell-mouse);if(m.x<lens&&m.y<lens*.8)dot=!dot;
+    if(p.x>bar.x&&p.y>bar.z&&p.y<bar.w){float u=(p.x-bar.x)/(bar.y-bar.x);q=vec2(bar.x-mod(floor(p.y/3.),4.),(floor(p.y/3.)+.5)*3.);dot=true;gain=u<1.?(1.-u*.55)*(1.-smoothstep(.75,1.,u+.3*h(vec2(floor(p.y/3.),7.)))):0.;}
+    vec4 s=texture(tx,q/res);float v=min(1.,(dot?s.g+s.r*.10:s.r))*gain;vec3 g=vec3(v)*vec3(.97,.98,1.)+vec3(.02,.02,.024);
+    if(h(b+k1+3.)<flood)g=mix(vec3(.05,.1,1.),vec3(1.),v);c=vec4(g,1.);}`);
+}
+let W, H, dpr, fb, msaa, tex, pic, S = 300, cx = 0, cy = 0, view = null;
+function size() {
+  W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); for (const c of [cv, ov]) { c.width = W * dpr; c.height = H * dpr; }
+  view = null; document.body.style.setProperty('--mid', (H * .53 | 0) + 'px'); if (!gl) return;
+  for (const x of [fb, pic]) x && gl.deleteFramebuffer(x); for (const x of msaa || []) gl.deleteRenderbuffer(x); tex && gl.deleteTexture(tex);
+  const w = cv.width, h = cv.height, n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); fb = gl.createFramebuffer(); pic = gl.createFramebuffer(); msaa = [0, 1].map(() => gl.createRenderbuffer());
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); [[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([f, a], i) => { gl.bindRenderbuffer(gl.RENDERBUFFER, msaa[i]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, msaa[i]); });
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pic); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+}
+
+/* ── 모양 계산: 뒤에서 한 제품씩. 고른 제품이 먼저 ── */
+const geos = {}, asked = new Set(); let work = null, loading = null;
+function got(d) {
+  if (d.tell) { if (DB[want].shape === d.name) { loading = d.tell; log(); } return; }
+  const g = d.g, buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return b; };
+  geos[d.name] = {...g, n:g.lines.length / 3, L:buf(g.lines), LN:g.ln && buf(g.ln), P:buf(g.pts), Q:buf(g.nrm), LM:buf(g.lm), PM:buf(g.pm), lines:null, ln:null, lm:null, pm0:g.pm}; asked.delete(d.name); if (DB[want].shape === d.name) start(want); next();
+}
+function next() { if (asked.size) return; const r = [DB[want], ...DB.slice(want), ...DB].find(r => !geos[r.shape]); if (!r) return; asked.add(r.shape); work(r.shape); }
+function boot() {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([`let G;onmessage=e=>{if(e.data.v){G=(${geo})(e.data);return}const name=e.data,g=G.build(name,${N},(a,b)=>postMessage({name,tell:[a,b]}));postMessage({name,g},[g.lines.buffer,g.pts.buffer,g.nrm.buffer,g.lm.buffer,g.pm.buffer])}`], {type:'text/javascript'})));
+    w.postMessage(HEAD); w.onmessage = e => got(e.data); work = n => w.postMessage(n);
+  } catch { const G = geo(HEAD); work = name => setTimeout(() => got({name, g:G.build(name, N, () => {})}), 30); }
+  next();
+}
+
+/* ── 상태 ── */
+let at = -1, want = 0, from = null, t0 = 0, moving = false, playing = !reduce, time = 0, last = 0, yaw = 0, pitch = 0, spin = 0, index = false, hot = -1, mouse = null, drag = null, dirty = true, anchors = [], spots = [];
+const lines = [];
+function log(end) {
+  const r = DB[want]; $('#log').textContent = `OBJECT_${r.id} / ${DB.length} RECORDS\n` + (geos[r.shape] && (at === want) ? `<READING…>\n${geos[r.shape].cuts} SECTIONS\n${num(N)} POINTS\n${r.points.length} MEASURES\n100%\n<OBJECT IS READY>` : loading ? `<READING…>\nPLEASE WAIT\nSECTION ${loading[0]}/${loading[1]}\n${loading[0] / loading[1] * 100 | 0}%` : `<READING…>\nPLEASE WAIT`);
+}
+function go(n, auto) {                            // 제품 고르기. 모양이 아직이면 계산이 끝난 뒤 바뀐다
+  n = mod(n, DB.length); if (n === want && at >= 0 || moving) return; want = n; loading = null; document.body.classList.add('busy'); auto || setHash(); mark(); log();
+  if (!gl) { at = n; words(); return; } geos[DB[n].shape] ? start(n) : next();
+}
+function start(n) {
+  const r = DB[n], g = geos[r.shape]; from = at < 0 ? null : {g:geos[DB[at].shape], r:DB[at]}; at = n; moving = true; t0 = performance.now(); hot = -1; spin = 0; pitch = 0; dirty = true; held = false; born = time + TURN / 1000 * .6; nextAt = t0 + TURN + STAY;
+  anchors = r.points.map(p => { const q = [0, 1, 2].map(i => (p[i + 2] - g.mid[i]) * g.k); let b = 0, m = 9; for (let i = 0; i < N * 3; i += 3) { const d = (g.pts[i] - q[0]) ** 2 + (g.pts[i + 1] - q[1]) ** 2 + (g.pts[i + 2] - q[2]) ** 2; if (d < m) { m = d; b = i; } } const d = g.pm0.slice(b * 3, b * 3 + 9); return {p:[g.pts[b], g.pts[b + 1], g.pts[b + 2]], d}; });
+  if (reduce) t0 = -1e9; setTimeout(words, reduce ? 0 : TURN * .5);
+}
+function title(name) {
+  let i = 0; const h = $('#name h2'), AZ = 'ABCDEFGHKLMNOPRSTUVWXYZ0123456789'; h.ariaLabel = name.join(' '); h.innerHTML = name.map(w => [...w].map(c => `<span aria-hidden="true" style="--i:${i++}">${esc(c)}</span>`).join('')).join('<br>'); if (reduce) return;
+  const all = [...h.querySelectorAll('span')], real = [...name.join('')]; let n = 0; clearInterval(title.t); title.t = setInterval(() => { n++; all.forEach((s, k) => s.textContent = n > 5 + k * 1.3 ? real[k] : AZ[Math.random() * AZ.length | 0]); if (n > 6 + all.length * 1.3) clearInterval(title.t); }, 45);
+}
+/* ── 스스로 움직이기: 표정, 분해, 훑기, 측정점 차례, 다음 제품 ── */
+let ex = [0, 0, 0], level = .1, born = 0, nextAt = 1e15, held = false, tick = 0;
+const pulse = (v, a, b, c, d) => ease((v - a) / (b - a)) * (1 - ease((v - c) / (d - c))), pad = (v, n) => String(Math.round(v)).padStart(n, '0');
+function life(now) {
+  const r = DB[at], g = geos[r.shape], s = time - born; if (reduce) return;
+  if (r.shape === 'head') { const n = Math.floor(time / 2.4), f = time - n * 2.4 - hash(n) * 1.6; ex = [f > 0 && f < .28 ? Math.sin(Math.PI * f / .28) : 0, pulse(s % 10, 1.8, 2.2, 4.8, 5.3) * .5 * Math.abs(Math.sin(time * 6.1) * Math.sin(time * 3.7 + 1)), pulse(s % 10, 5.4, 6.1, 8, 8.8)]; }
+  else ex = [pulse(s % 10, 1.8, 2.8, 5.6, 6.6), 0, 0];
+  level = -1.12 * Math.cos(s * .95); if (moving || !playing) return;
+  if (!held && !index && s > 1.4) heat(Math.floor((s - 1.4) / 1.15) % r.points.length);
+  if (now > nextAt && !held && !drag && !index) return go(want + 1, true);
+  if (now > tick) { tick = now + 90; const a = (r.view[0] + spin + yaw) * 57.3; $('#log').textContent = `OBJECT_${r.id} / ${DB.length} RECORDS\nTURN ${a < 0 ? '-' : '+'}${pad(Math.abs(a) * 10 % 3600, 4).replace(/(.)$/, '.$1')}°\nSECTION ${pad(clamp(level / 2 + .5) * g.cuts, 3)}/${g.cuts}\n${num(N)} POINTS\n` + (r.shape === 'head' ? `EYES ${pad((1 - ex[0]) * 100, 3)}  JAW ${pad(ex[1] * 100, 3)}\nSMILE ${pad(ex[2] * 100, 3)}` : `PARTS OPEN ${pad(ex[0] * 100, 3)}%`) + `\nNEXT ${(Math.max(0, nextAt - now) / 1000).toFixed(1)} s\n<OBJECT IS MOVING>`; }
+}
+function words() {
+  const r = DB[want]; if (at !== want) return; title(r.name); $('#text').textContent = r.text;
+  $('#pts tbody').innerHTML = r.points.map((p, i) => `<tr data-i="${i}"><td>${pid(r, i)}</td><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('');
+  $('#row').innerHTML = [['번호', r.id], ['이름', r.ko], ['분류', r.type], ['연도', r.year], ['길이 × 너비 × 높이', r.size.join(' × ') + ' mm'], ['무게', num(r.weight) + ' g'], ['재료', r.material]].map(q => `<div><dt>${q[0]}</dt><dd>${esc(q[1])}</dd></div>`).join('');
+  document.body.classList.remove('busy'); document.title = `${r.ko}, 오브젝트 데이터베이스`; log();
+}
+function mark() { document.querySelectorAll('#recs button').forEach((b, i) => i === want ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); document.querySelectorAll('#list tbody tr').forEach(t => t.classList.toggle('on', DB[want].id == t.dataset.id)); }
+const setHash = () => { const h = index ? '#index' : '#obj-' + DB[want].id; if (location.hash !== h) try { history.replaceState(null, '', h); } catch { location.hash = h; } };
+
+/* ── 한 장 그리기 ── */
+const mul = (a, b) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]));
+const rx = a => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)], ry = a => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)], rz = a => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+const pose = r => mul(rz(r.view[2]), mul(rx(r.view[1] + pitch + .07 * Math.sin(time * .83)), ry(r.view[0] + spin + yaw)));
+const proj = (R, p) => { const v = [0, 1, 2].map(i => R[i * 3] * p[0] + R[i * 3 + 1] * p[1] + R[i * 3 + 2] * p[2]), k = 6.5 / (6.5 - v[2]); return [cx + v[0] * S * k, cy - v[1] * S * k, v[2]]; };
+function place() {                                // 화면에서 제품이 놓이는 자리
+  const tall = W / H < 1; return index ? tall ? [W * .5, H * .5, W * .4] : [W * .83, H * .5, Math.min(W * .13, H * .4)] : tall ? [W * .52, H * .53 * .55 + 24, Math.min(W * .45, H * .22)] : [W * .465, H * .445, Math.min(W * .25, H * .385)];
+}
+const moves = b => { gl.bindBuffer(gl.ARRAY_BUFFER, b); for (const i of [0, 1, 2]) { gl.enableVertexAttribArray(4 + i); gl.vertexAttribPointer(4 + i, 3, gl.SHORT, true, 18, i * 6); } };
+const attr = (i, b) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0); };
+function common(P, R, w = cv.width, h = cv.height, x = cx * dpr, y = (H - cy) * dpr, s = S * dpr) { gl.useProgram(P.p); gl.uniformMatrix3fv(P.u('R'), true, R); gl.uniform2f(P.u('res'), w, h); gl.uniform2f(P.u('off'), x, y); gl.uniform1f(P.u('S'), s); }
+function wires(g, R, lo, hi, A, e = 1) { common(LINE, R); gl.uniform3f(LINE.u('ex'), ...ex.map(v => v * g.k * e * 1.024)); moves(g.LM); gl.uniform1f(LINE.u('lo'), lo); gl.uniform1f(LINE.u('hi'), hi); gl.uniform1f(LINE.u('A'), A); for (const i of [1, 2, 3]) gl.disableVertexAttribArray(i); if (g.LN) attr(1, g.LN); else gl.vertexAttrib3f(1, 0, 0, 0); attr(0, g.L); gl.drawArrays(gl.LINES, 0, g.n); }
+const hash = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };
+function draw(now) {
+  const to = place(); view = view ? view.map((v, i) => v + (to[i] - v) * (reduce ? 1 : .12)) : to; [cx, cy, S] = view; if (DB[want].shape !== 'head') S *= 1 - .13 * ex[0];
+  const g = at >= 0 && geos[DB[at].shape], t = moving ? clamp((now - t0) / TURN) : 1; if (!g) return; if (t >= 1) moving = false;
+  const r = DB[at], R = pose(r), w = cv.width, h = cv.height, mid = Math.sin(Math.PI * t), still = !playing || reduce;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // 점: 초록 칸에
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.colorMask(false, true, false, false); common(DOT, R);
+  const a = from && moving ? from.g : g; attr(0, a.P); attr(1, a.Q); attr(2, g.P); attr(3, g.Q); moves(g.PM); gl.uniform3f(DOT.u('ex'), ...ex.map(v => v * g.k * 1.024));
+  gl.uniform1f(DOT.u('t'), from ? ease(t) : 1); gl.uniform1f(DOT.u('T'), time); gl.uniform1f(DOT.u('scat'), still ? .35 : .55 + .45 * Math.sin(time * .5)); gl.uniform1f(DOT.u('px'), Math.max(1.6, S / 112) * dpr); gl.drawArrays(gl.POINTS, 0, N);
+  // 선: 빨강 칸에. 아래에서 위로 훑으며 나타난다
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.colorMask(true, false, false, false); const A = .62 * Math.min(1, 24000 / (g.n / 2)) * clamp(S / 330, .45, 1);
+  if (from && t < .4) wires(from.g, pose(from.r), -1.2 + ease(t / .4) * 2.5, 9, A, 0); if (t > .45) wires(g, R, -9, t < 1 ? -1.2 + ease((t - .45) / .55) * 2.5 : 9, A);
+  gl.colorMask(true, true, true, true); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, pic); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  // 조각내기, 늘이기, 파란 번쩍임
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(POST.p); gl.bindTexture(gl.TEXTURE_2D, tex); const u = POST.u, st = Math.floor(time * 5), sl = Math.floor(time / 1.7), cell = Math.round(S / 4.6) * dpr;
+  gl.uniform2f(u('res'), w, h); gl.uniform2f(u('cell'), cell, Math.round(cell * .62)); gl.uniform1f(u('k1'), still ? 1 : hash(st) * 60 | 0); gl.uniform1f(u('k2'), still ? 3 : hash(sl + 5) * 60 | 0);
+  gl.uniform1f(u('G'), reduce ? 0 : moving ? .06 + .3 * mid : still ? 0 : hash(st + 9) < .3 ? .05 : .008); gl.uniform2f(u('M'), moving ? Math.max(.42, mid * 1.6) : r.shape === 'head' ? 1.1 : .82, moving ? Math.max(.42, mid * 1.6) : r.shape === 'head' ? .3 : .16); gl.uniform1f(u('scan'), (H - cy + S * level) * dpr);
+  gl.uniform1f(u('flood'), !reduce && moving && from && t > .42 && t < .56 ? .34 : 0); gl.uniform2f(u('mouse'), mouse ? mouse[0] * dpr : -9999, mouse ? (H - mouse[1]) * dpr : -9999); gl.uniform1f(u('lens'), mouse && !drag ? S * .3 * dpr : 0);
+  const bx = moving && from ? cx + S * (1.1 - 1.55 * mid) : cx + S * (.52 + .2 * Math.sin(time * .43)), b0 = hash(sl + 2) * .9 - .9, on = moving ? mid > .25 : !still && hash(sl + 11) < .72;
+  gl.uniform4f(u('bar'), on ? bx * dpr : 1e6, (cx + S * (moving ? 1.35 : 1.12)) * dpr, (H - cy + S * (moving ? -1 : b0)) * dpr, (H - cy + S * (moving ? 1 : b0 + .55 + hash(sl) * .5)) * dpr); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // 작은 앞·옆·위 그림
+  const sc = $('#schema'), q = !index && sc.offsetWidth && !moving && sc.getBoundingClientRect(); if (q) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]].forEach(([y, x], i) => { const s = 68, X = q.left + i * (q.width - s) / 2, Y = q.bottom - s; gl.viewport(X * dpr, (H - Y - s) * dpr, s * dpr, s * dpr); common(LINE, mul(rx(x), ry(y)), s, s, s / 2, s / 2, s * .4); gl.uniform1f(LINE.u('lo'), -9); gl.uniform1f(LINE.u('hi'), 9); gl.uniform1f(LINE.u('A'), .13); gl.uniform3f(LINE.u('ex'), ...ex.map(v => v * g.k * 1.024)); moves(g.LM); attr(0, g.L); gl.drawArrays(gl.LINES, 0, g.n); }); gl.disable(gl.BLEND); }
+  over(r, g, R, t);
+}
+const E12 = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+function over(r, g, R, t) {                       // 상자, 측정점 번호, 이은 선
+  o.setTransform(dpr, 0, 0, dpr, 0, 0); o.clearRect(0, 0, W, H); const a = moving ? clamp((t - .6) / .4) : 1; if (a <= 0) return; o.globalAlpha = a;
+  const m = 1.12, c = [...Array(8)].map((_, i) => proj(R, g.half.map((v, k) => (i >> k & 1 ? 1 : -1) * (v * m + .03)))); o.strokeStyle = 'rgba(242,242,242,.34)'; o.lineWidth = 1; o.beginPath(); for (const [i, j] of E12) { o.moveTo(c[i][0], c[i][1]); o.lineTo(c[j][0], c[j][1]); } o.stroke();
+  if (!reduce) { const y = cy - S * level, l = Math.max(20, cx - S * 1.16); o.strokeStyle = 'rgba(255,255,255,.95)'; o.beginPath(); o.moveTo(l, y); o.lineTo(cx + S * 1.16, y); o.stroke(); if (!index) { o.fillStyle = '#fff'; o.font = '300 12px Archivo,sans-serif'; o.textBaseline = 'bottom'; const s = 'SECTION ' + pad(clamp(level / 2 + .5) * g.cuts, 3); o.fillText(s, W < 700 ? W - 20 - o.measureText(s).width : l, y - 3); } }
+  if (index) return; spots = anchors.map(({p, d}) => proj(R, p.map((v, i) => v + (ex[0] * d[i] + ex[1] * d[3 + i] + ex[2] * d[6 + i]) / 32e3 * g.k))); const show = Math.ceil(spots.length * a);
+  o.strokeStyle = 'rgba(242,242,242,.8)'; o.beginPath(); spots.slice(0, show).forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.stroke();
+  o.textBaseline = 'middle';
+  spots.slice(0, show).forEach((p, i) => { const h = i === hot, k = h ? 9 : 4 + 2.5 * (p[2] + 1) / 2; o.fillStyle = '#1f35ff'; o.beginPath(); o.ellipse(p[0], p[1], k * 1.15, k, 0, 0, 7); o.fill();
+    o.font = `${h ? 700 : 300} ${h ? 15 : 12}px Archivo,Pretendard,sans-serif`; const s = h ? `${r.points[i][0]} ${r.points[i][1]}` : pid(r, i), w = o.measureText(s).width, x = h ? p[0] < cx && !(W < 700 && p[1] < 120) ? Math.max(12, Math.min(p[0] - 24 - w, cx - S * 1.05)) : Math.min(W - 12 - w, Math.max(p[0] + 24, cx + S * 1.05 - w)) : p[0] + 12 + w > W - 8 ? p[0] - 14 - w : p[0] + 12; if (h) { o.strokeStyle = '#1f35ff'; o.lineWidth = 2; o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(x + w / 2, p[1]); o.stroke(); o.lineWidth = 1; } o.fillStyle = h ? '#1f35ff' : 'rgba(5,5,6,.62)'; o.fillRect(x - 4, p[1] - (h ? 12 : 8), w + 8, h ? 24 : 16); o.fillStyle = '#fff'; o.fillText(s, x, p[1] + .5); });
+}
+function frame(now) {
+  const dt = Math.min(50, now - last) / 1000; last = now; if (playing) { time += dt; if (at >= 0) life(now); if (!drag) yaw = (DB[want].shape === 'head' ? .46 : .72) * Math.sin(time * .5); }
+  if (playing || moving || dirty || view && place().some((v, i) => Math.abs(v - view[i]) > .3)) { dirty = false; draw(now); } requestAnimationFrame(frame);
+}
+
+/* ── 마우스·손가락·키 ── */
+let lastWheel = 0;
+addEventListener('wheel', e => { const n = performance.now(), more = n - lastWheel < 160; lastWheel = n; if (index || moving || more || e.ctrlKey || Math.abs(e.deltaY) < 4) return; go(want + Math.sign(e.deltaY)); }, {passive:true});
+cv.addEventListener('pointerdown', e => { if (e.button) return; drag = {x:e.clientX, y:e.clientY, s:spin, p:pitch, moved:false, way:''}; });
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') mouse = e.target === cv ? [e.clientX, e.clientY] : null; dirty = true;
+  if (drag) { const x = e.clientX - drag.x, y = e.clientY - drag.y; if (!drag.moved && Math.hypot(x, y) > 7) { drag.moved = true; drag.way = e.pointerType !== 'mouse' && Math.abs(y) > Math.abs(x) ? 'swipe' : 'turn'; }
+    if (drag.way === 'turn') { spin = drag.s + x / S * 1.3; if (e.pointerType === 'mouse') pitch = clamp(drag.p + y / S * 1.3, -1.4, 1.4); } else if (drag.way === 'swipe' && Math.abs(y) > 40) { drag = null; if (!index) go(want - Math.sign(y)); } return; }
+  if (mouse && !index) { let b = -1, m = 26; spots.forEach((p, i) => { const d = Math.hypot(p[0] - mouse[0], p[1] - mouse[1]); if (d < m) { m = d; b = i; } }); held = b >= 0; if (held) heat(b); }
+});
+addEventListener('pointerup', e => { const d = drag; drag = null; dirty = true; nextAt = Math.max(nextAt, performance.now() + STAY); if (d && !d.moved && e.target === cv && !index) go(want + 1); });
+addEventListener('pointercancel', () => drag = null); document.documentElement.addEventListener('pointerleave', () => { mouse = null; dirty = true; });
+function heat(i) { if (i === hot) return; hot = i; dirty = true; document.querySelectorAll('#pts tr').forEach((t, k) => t.classList.toggle('on', k === i)); }
+$('#pts').addEventListener('pointerover', e => { const t = e.target.closest('tr'); if (t) { held = true; heat(+t.dataset.i); } }); $('#pts').addEventListener('pointerleave', () => held = false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && index) return mode(false); if (index || e.key === ' ' && e.target.closest('button')) return; const d = {ArrowDown:1, ArrowRight:1, PageDown:1, ' ':1, ArrowUp:-1, ArrowLeft:-1, PageUp:-1}[e.key]; if (d) { e.preventDefault(); go(want + d); } });
+$('#play').onclick = () => { playing = !playing; dirty = true; $('#play').classList.toggle('off', !playing); document.body.classList.toggle('still', !playing); nextAt = performance.now() + STAY; $('#play').ariaLabel = playing ? '움직임 멈춤' : '움직임 재생'; };
+
+/* ── 목록: 검색·분류·정렬 ── */
+const COL = [['번호', 'id', r => r.id], ['이름', 'name', r => r.ko], ['분류', 'type', r => r.type], ['연도', 'year', r => r.year], ['길이', 'length', r => r.size[0], ' mm'], ['무게', 'weight', r => r.weight, ' g'], ['재료', 'material', r => r.material]];
+const types = ['전체', ...new Set(DB.map(r => r.type))]; let type = '전체', sort = 0, dir = 1, find = '';
+$('#tools').innerHTML = types.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('') + '<input id="q" type="search" placeholder="이름, 재료 찾기" aria-label="이름, 재료 찾기" autocomplete="off">';
+$('#list thead tr').innerHTML = COL.map((c, i) => `<th scope="col"><button type="button" data-c="${i}">${c[0]}</button></th>`).join('');
+$('#recs').innerHTML = DB.map((r, i) => `<li><button type="button" data-n="${i}"><span>${r.id}</span><span>${esc(r.ko)}</span></button></li>`).join('');
+function table() {
+  const f = find.trim().toLowerCase(), v = COL[sort][2], rows = DB.filter(r => (type === '전체' || r.type === type) && (!f || [r.id, r.ko, ...r.name, r.name.join(' '), r.material, r.type].some(s => String(s).toLowerCase().includes(f)))).sort((a, b) => dir * (typeof v(a) === 'number' ? v(a) - v(b) : v(a).localeCompare(v(b), 'ko')));
+  const top = i => Math.max(...DB.map(COL[i][2])), cell = (r, i) => { const x = COL[i][2](r); return `${num(x)}${COL[i][3]}<i class="bar" style="width:${(x / top(i) * 100).toFixed(1)}%"></i>`; };
+  $('#list tbody').innerHTML = rows.map(r => `<tr data-id="${r.id}"><td>${r.id}</td><td><button type="button"><b lang="en">${esc(r.name.join(' '))}</b>${esc(r.ko)}</button></td><td>${esc(r.type)}</td><td>${r.year}</td><td>${cell(r, 4)}</td><td>${cell(r, 5)}</td><td>${esc(r.material)}</td></tr>`).join('');
+  $('#none').hidden = rows.length > 0; $('#sql').innerHTML = `select <b>${rows.length}</b> of ${DB.length} objects` + (type === '전체' ? '' : ` where type = <b>${esc(type)}</b>`) + (f ? ` ${type === '전체' ? 'where' : 'and'} text like <b>${esc(find.trim())}</b>` : '') + ` order by <b>${COL[sort][1]}</b> ${dir > 0 ? 'asc' : 'desc'}`;
+  document.querySelectorAll('#tools button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === type)); document.querySelectorAll('#list th').forEach((h, i) => i === sort ? h.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending') : h.removeAttribute('aria-sort')); mark();
+}
+$('#tools').onclick = e => { const b = e.target.closest('button'); if (b) { type = b.dataset.t; table(); } }; $('#q').oninput = e => { find = e.target.value; table(); };
+$('#list thead').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.c; dir = i === sort ? -dir : 1; sort = i; table(); };
+let hover = 0; const idx = e => { const t = e.target.closest('tbody tr'); return t ? DB.findIndex(r => r.id == t.dataset.id) : -1; };
+$('#list').addEventListener('pointerover', e => { const n = idx(e); clearTimeout(hover); if (n >= 0 && e.pointerType === 'mouse') hover = setTimeout(function f() { moving ? hover = setTimeout(f, 120) : go(n); }, 140); });
+$('#list').addEventListener('click', e => { const n = idx(e); if (n < 0) return; clearTimeout(hover); mode(false); (function f() { moving ? setTimeout(f, 60) : go(n); })(); });
+$('#recs').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.n); };
+function mode(i) { index = i; clearTimeout(hover); document.body.classList.toggle('index', i); $('#index').hidden = !i; $('#b-obj').setAttribute('aria-pressed', !i); $('#b-idx').setAttribute('aria-pressed', i); heat(-1); dirty = true; nextAt = performance.now() + STAY; if (i) table(); setHash(); }
+$('#b-obj').onclick = () => mode(false); $('#b-idx').onclick = () => mode(true);
+function route() { const m = /^#obj-(\d+)$/.exec(location.hash), n = m ? DB.findIndex(r => r.id == m[1]) : -1; if (location.hash === '#index') { if (!index) mode(true); } else if (n >= 0) { if (index) mode(false); go(n); } }
+addEventListener('hashchange', route);
+
+/* ── 시작 ── */
+{ const m = /^#obj-(\d+)$/.exec(location.hash), n = m ? DB.findIndex(r => r.id == m[1]) : 0; want = Math.max(0, n); if (location.hash === '#index') mode(true); }
+mark(); log(); size(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); dirty = true; }, 100); });
+if (gl) { setup(); boot(); requestAnimationFrame(frame); } else { at = want; words(); }
+}
+</script>
+</body>
+</html>

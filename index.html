@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프로덕트 디자이너 포트폴리오</title>
+<meta name="claude:search" content="A black and white product designer portfolio that behaves like a moving poster. Paper scraps, including small moving films of the designer's own works, build giant letters that spell DESIGN, two at a time, and one wheel notch, swipe or click on the letters zooms through them into the next section: about, work, contact. Each work opens full screen with looping films of it in motion, and a work that is itself a website runs inside the portfolio. Type is only the heaviest and thinnest weight. Kinetic typography portfolio website.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{--paper:#f3f3f3;--ink:#0a0a0a;color-scheme:light}
+body.inv{--paper:#0a0a0a;--ink:#f3f3f3;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{background:#0a0a0a;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden}
+/* 굵기는 둘뿐: 900 과 100 */
+body{color:var(--ink);font:100 20px/1.5 Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all}
+b,strong{font-weight:900}
+a,button{color:inherit;font:inherit;background:none;border:0;text-decoration:none;cursor:pointer;text-align:left}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c,.sheet,.sheet *{touch-action:pinch-zoom}
+
+nav{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;padding:20px max(20px,2.4vw);pointer-events:none}
+nav a,nav button{pointer-events:auto;background:var(--paper);min-height:44px;padding:0 14px;display:flex;align-items:center;font-size:20px;line-height:1}
+nav a[aria-current],nav a:hover,nav button:hover{font-weight:900;background:var(--ink);color:var(--paper)}
+nav button{margin-left:auto}
+
+.sheet{position:fixed;inset:0;z-index:2;visibility:hidden;transform-origin:0 0;pointer-events:none;display:grid;
+  padding:88px max(20px,2.4vw) 28px;gap:12px 3vw;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,1.75fr) auto}
+.sheet.on{visibility:visible}
+.sheet>*{pointer-events:auto}
+.sheet .pic{pointer-events:none;grid-area:1/2/4/3}
+h1,h2{font-weight:100;font-size:clamp(44px,min(6.4vw,12vh),112px);line-height:1;letter-spacing:-.045em;grid-area:1/1}
+h1 b,h2 b{display:block}
+.txt{grid-area:3/1;font-size:clamp(18px,min(1.65vw,3.1vh),27px);line-height:1.45}
+.txt b{display:block}
+.side{grid-area:1/3/4/4;writing-mode:vertical-rl;font-size:clamp(28px,3.2vw,52px);line-height:1;letter-spacing:-.03em;justify-self:end;white-space:nowrap}
+
+#s1{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+#s1 .pic{grid-area:1/1/4/2}
+#s1 h2{grid-area:1/2}
+#s1 ul{grid-area:3/2;list-style:none}
+#s1 li button{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;min-height:44px;padding:.16em .2em;border-top:1px solid var(--ink);font-size:clamp(17px,min(1.35vw,2.6vh),22px);line-height:1.3}
+#s1 li b{font-size:1.75em;line-height:1.2;letter-spacing:-.03em}
+#s1 li button:hover,#s1 li button.on{background:var(--ink);color:var(--paper)}
+
+.mail{font-size:clamp(24px,min(2.5vw,4.6vh),42px);letter-spacing:-.03em;line-height:1.25;display:block}
+.mail:hover{font-weight:900}
+.txt .mail+p{margin-top:14px}
+
+#view{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);padding:0 max(20px,2.4vw) 40px;outline:0}
+#view[hidden]{display:none}
+#view header{position:sticky;top:0;z-index:1;display:flex;padding:14px 0;background:var(--paper)}
+#view header button{min-height:44px;padding:0 14px;background:var(--paper);line-height:1}
+#view header button:hover{font-weight:900;background:var(--ink);color:var(--paper)}
+#v-close{margin-left:auto}
+#v-name{font-weight:900;font-size:clamp(44px,10.5vw,190px);line-height:1.02;letter-spacing:-.055em;margin:2vh 0 5vh -.04em;overflow-wrap:anywhere}
+#v-info{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 6vw;margin-bottom:6vh}
+#v-text{font-size:clamp(20px,2.2vw,34px);line-height:1.42;max-width:26em;white-space:pre-line}
+#v-site{display:inline-flex;min-height:44px;align-items:center;margin-top:18px;font-size:clamp(20px,2.1vw,32px);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#v-site[hidden]{display:none}
+#site{position:fixed;inset:0;z-index:6;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--paper);overflow:hidden}
+#site[hidden]{display:none}
+#site header{position:relative;z-index:1;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,2.4vw)}
+#site header button{min-height:44px;padding:0 14px;margin-right:-14px}
+#site header button:hover{font-weight:900}
+#site iframe{width:100%;height:100%;border:0;display:block;animation:up .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){#site iframe{animation:none}}
+#v-dl div{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--ink)}
+#v-dl dt{font-weight:900;width:5em;flex:none}
+#v-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:max(12px,1.6vw)}
+#v-pics>*{grid-column:span 2;width:100%;height:auto;display:block}
+#v-pics>.half{grid-column:span 1}
+#v-pics>.solo{width:50%;justify-self:center}
+#v-pics canvas{position:static}
+#v-more{display:block;width:100%;margin-top:7vh;padding-top:20px;border-top:1px solid var(--ink);font-size:clamp(34px,6vw,104px);line-height:1.08;letter-spacing:-.045em}
+#v-more:hover{font-weight:900}
+@media(max-width:640px){#v-info{grid-template-columns:minmax(0,1fr)}#v-pics>.solo{width:100%}}
+
+@media(max-aspect-ratio:1/1){
+  .sheet,#s1{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;padding-top:76px;padding-bottom:22px}
+  .sheet .pic,#s1 .pic{grid-area:2/1/3/3}
+  h1,h2,#s1 h2{grid-area:1/1/2/3;font-size:clamp(40px,min(13vw,8vh),110px)}
+  h1 b,h2 b{display:inline}
+  .txt,#s1 ul{grid-area:3/1/4/3}
+  .side{display:none}
+  .txt{font-size:clamp(17px,2.4vh,26px)}
+  #s1 ul{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+  #s1 li button{font-size:15px;height:100%;align-content:start}
+}
+@media(max-aspect-ratio:1/1) and (max-width:500px) and (max-height:720px){#s1 li span{display:none}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){
+  .sheet,#s1{padding-top:72px;padding-bottom:16px}
+  #s1 ul{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+  #s1 li span{display:none}
+  #s1 li b{font-size:1.25em}
+}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="종이 조각이 모여 만든 커다란 글자 DE, SI, GN"></canvas>
+
+<nav aria-label="메뉴">
+  <a href="#about">소개</a><a href="#work">작업</a><a href="#contact">연락</a>
+  <button id="play" type="button">멈춤</button>
+</nav>
+
+<main>
+  <section class="sheet" id="s0">
+    <h1 lang="en">Designer <b>Name</b></h1>
+    <div class="pic"></div>
+    <p class="txt">소개 글 자리입니다. 어떤 제품을 만드는 프로덕트 디자이너인지, 무엇을 <b style="display:inline">가장 잘하는지</b> 두세 문장으로 적습니다.</p>
+    <p class="side" lang="en"><b>Product Designer</b> — 2026</p>
+  </section>
+  <section class="sheet" id="s1">
+    <h2 lang="en">Selected <b>Work</b></h2>
+    <div class="pic"></div>
+    <ul id="list"></ul>
+  </section>
+  <section class="sheet" id="s2">
+    <h2 lang="en">Get in <b>Touch</b></h2>
+    <div class="pic"></div>
+    <div class="txt">
+      <a class="mail" href="mailto:name@example.com">name@example.com</a>
+      <p>자리 표시 주소입니다.</p>
+      <a href="#about" style="display:inline-flex;min-height:44px;align-items:center"><b>처음으로</b></a>
+    </div>
+    <p class="side" lang="en"><b>Product Designer</b> — 2026</p>
+  </section>
+</main>
+
+<article id="view" tabindex="-1" aria-labelledby="v-name" hidden>
+  <header><button type="button" id="v-prev">이전</button><button type="button" id="v-next">다음</button><button type="button" id="v-play">멈춤</button><button type="button" id="v-close">닫기</button></header>
+  <h2 id="v-name"></h2>
+  <div id="v-info"><div><p id="v-text"></p><button type="button" id="v-site"><b>사이트 열기</b></button></div><dl id="v-dl"></dl></div>
+  <div id="v-pics"></div>
+  <button type="button" id="v-more"></button>
+</article>
+
+<section id="site" aria-labelledby="site-name" hidden>
+  <header><b id="site-name"></b><button type="button" id="site-close">닫기</button></header>
+</section>
+
+<script>
+{
+/* ───────── 바꿔 쓰는 곳 ───────── */
+const WORD = ['DE', 'SI', 'GN'];            // 화면마다 나오는 큰 글자. 한글 한 글자씩 넣어도 됩니다
+// 작업 목록. images 에 그림·영상(mp4) 경로를 적으면 그 그림이 조각이 되어 큰 글자를 채웁니다.
+//   예) images: ['works/1/01.mp4', 'works/1/02.jpg']
+// 영상은 보이는 동안 소리 없이 저절로 되풀이됩니다. 01.mp4 옆에 첫 장면 그림 01.jpg 를 같이 둡니다.
+// move 는 조각 속에서 움직이는 작은 영상(1212x480)입니다. 칸 여섯(CELL)이 images 의 가로·세로 그림과 차례로 짝이 됩니다. 없으면 멈춘 그림이 붙습니다.
+// 비워 두면 fill 무늬로 만든 예시 그림이 대신 나옵니다.
+// site 에 sites/ 안의 사이트 경로를 적으면 상세 화면에 '사이트 열기'가 생기고, 메인 안에서 전체 화면으로 열립니다. 그림 바탕이 밝으면 tone:'light', 어두우면 tone:'dark' 를 적습니다.
+const WORKS = [
+  {title:'움직이는 레터', kind:'웹사이트', year:'2026', role:'', site:'sites/letter/index.html',
+   text:'격자 칸마다 글자가 따로 구르며 단어가 되고, 휠 한 칸이나 클릭 한 번이면 칸이 차례로 뒤집혀 다음 단어가 나오는 흑백 사이트입니다.',
+   images:['works/1/01.mp4', 'works/1/04.mp4', 'works/1/05.mp4', 'works/1/03.jpg', 'works/1/06.jpg', 'works/1/02.jpg'], move:'works/1/move.mp4', tone:'light', fill:'dots'},
+  {title:'오브젝트 데이터베이스', kind:'데이터 아카이브', year:'2026', role:'', site:'sites/object/index.html',
+   text:'제품 한 줄 한 줄이 스스로 움직이는 그림이 되는 데이터베이스. 단면선과 스캔 점으로 그려진 얼굴은 눈을 깜박이고 말하며, 제품은 부품으로 벌어졌다가 다시 맞춰집니다.',
+   images:['works/2/01.mp4', 'works/2/04.mp4', 'works/2/05.mp4', 'works/2/03.jpg', 'works/2/06.jpg', 'works/2/02.jpg'], move:'works/2/move.mp4', tone:'dark', fill:'checks'},
+  {title:'움직이는 시스템', kind:'디자인 시스템', year:'2026', role:'', site:'sites/system/index.html',
+   text:'모양, 글자, 색, 움직임, 조작의 규칙이 기계 부품처럼 맞물려 흐르는 디자인 시스템. 검정과 회색 위에 형광 녹색 하나만 포인트로 쓰고, 녹색의 양과 속도는 화면에서 직접 바꿔 볼 수 있습니다.',
+   images:['works/3/01.mp4', 'works/3/04.mp4', 'works/3/05.mp4', 'works/3/03.jpg', 'works/3/06.jpg', 'works/3/02.jpg'], move:'works/3/move.mp4', tone:'dark', fill:'star'},
+  {title:'디스크 플레이어', kind:'앨범 플레이어', year:'2026', role:'', site:'sites/disc/index.html',
+   text:'한국 아이돌의 실제 앨범 여섯 장을 트는 CD 플레이어. CD가 꽂히는 순간 배경과 글자, 단추까지 화면 전체가 그 앨범의 색으로 바뀌고, 대표곡의 공식 미리듣기 30초로 이어집니다. 속이 비치는 플레이어는 앨범마다 한 대씩 3D로 만들었습니다. 커버의 분홍 액체, 쇠사슬, 붉은 리본, 날개 문장, 가시철사, 무한대 띠가 케이스를 감싸고, 금속에 비친 빛이 마우스를 따라 움직입니다.',
+   images:['works/4/01.mp4', 'works/4/04.mp4', 'works/4/05.mp4', 'works/4/03.jpg', 'works/4/06.jpg', 'works/4/02.jpg'], move:'works/4/move.mp4', tone:'dark', fill:'spines'},
+  {title:'공원 인원 모형', kind:'3D 데이터', year:'2026', role:'', site:'sites/park/index.html',
+   text:'롯데월드와 에버랜드를 책상 위 모형처럼 만든 3D 사이트. 2025년 하루 평균 입장객만큼 사람이 서 있고, 유튜브 장면에서 직접 센 사람은 주황색입니다. 장소를 누르면 그곳으로 날아가고, 롯데월드는 지붕이 열리면서 아이스링크가 보입니다.',
+   images:['works/5/01.mp4', 'works/5/04.mp4', 'works/5/05.mp4', 'works/5/03.jpg', 'works/5/06.jpg', 'works/5/02.jpg'], move:'works/5/move.mp4', tone:'light', fill:'type'},
+  {title:'작업 이름 여섯', kind:'프로토타입', year:'2025', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], fill:'photo'},
+];
+const PARA = 'A screen is seen from afar first and read up close later. From afar one heavy letter remains. Up close the thin ones start to talk. A halftone makes grey by changing only the size of a black dot. One ink, one paper. Cut, overlap, paste again.';
+const TURN = 1350;                            // 휠 한 칸·클릭 한 번에 화면이 넘어가는 시간 ms
+const TICK = 135;                             // 조각이 바뀌는 간격 ms
+/* ─────────────────────────────── */
+
+const PAPER = '#f3f3f3', INK = '#0a0a0a', FONT = 'Pretendard,"Noto Sans KR",sans-serif';
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N = WORD.length, cv = $('#c'), g = cv.getContext('2d', {alpha:false}), G = g;
+const sheets = $$('.sheet'), links = $$('nav a'), SPOT = ['#about', '#work', '#contact'], playBtn = $('#play');
+
+$('#list').innerHTML = WORKS.map((w, i) =>
+  `<li><button type="button" id="w${i}"><b>${esc(w.title)}</b><span>${esc(w.kind)}, ${esc(w.year)}</span></button></li>`).join('');
+
+/* ── 종이 조각 그리기 ── */
+const S = [];                                 // {k 종류, c 그림, a 가로세로비, fit}
+function sp(k, w, h, draw, fit = 'cover', bg = PAPER) {
+  const c = mk(w, h), x = c.getContext('2d');
+  if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
+  x.fillStyle = x.strokeStyle = INK; x.textBaseline = 'top';
+  draw(x, w, h); S.push({k, c, a:w / h, fit, light:false});
+}
+const face = (x, wt, px) => { x.font = `${wt} ${px}px ${FONT}`; x.letterSpacing = -px * .04 + 'px'; };
+function para(x, w, h, wt, px, off = 0) {
+  face(x, wt, px); const t = PARA.split(' '); let i = off, y = px * .4;
+  while (y < h) {
+    let s = t[i++ % t.length];
+    while (x.measureText(s + ' ' + t[i % t.length]).width < w - px * .8) s += ' ' + t[i++ % t.length];
+    x.fillText(s, px * .4, y); y += px * 1.2;
+  }
+}
+function burst(x, cx, cy, R, n, inner) {
+  x.beginPath();
+  for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, r = i % 2 ? R * inner : R * (i % 4 ? .9 : 1); x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+  x.closePath();
+}
+const noise = (() => {
+  const t = Array.from({length:4096}, Math.random), at = (x, y) => t[(x & 63) + (y & 63) * 64];
+  return (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j);
+    return lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v); };
+})();
+function photo(w, h, f) {                     // 회색 그림을 검은 점·흰 점으로만 (오차 확산)
+  sp('photo', w * 4, h * 4, x => {
+    const b = new Float32Array(w * h), low = mk(w, h), lx = low.getContext('2d'), im = lx.createImageData(w, h);
+    for (let i = 0; i < b.length; i++) b[i] = f((i % w) / w, (i / w | 0) / h);
+    for (let i = 0; i < b.length; i++) {
+      const on = b[i] > .5 ? 1 : 0, e = b[i] - on, v = on ? 243 : 10, X = i % w;
+      if (X < w - 1) b[i + 1] += e * 7 / 16;
+      if (X) b[i + w - 1] += e * 3 / 16;
+      b[i + w] += e * 5 / 16; if (X < w - 1) b[i + w + 1] += e / 16;
+      im.data.set([v, v, v, 255], i * 4);
+    }
+    lx.putImageData(im, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(low, 0, 0, w * 4, h * 4);
+  });
+}
+function makeScraps() {
+  // 망점
+  const dots = (w, h, p, f) => sp('dots', w, h, x => {
+    for (let j = 0; j * p < h + p; j++) for (let i = 0; i * p < w + p; i++) {
+      const X = (i + (j % 2) / 2) * p, Y = j * p, r = clamp(f(X / w, Y / h)) * p * .74;
+      if (r > .6) { x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); }
+    }
+  });
+  dots(640, 420, 20, (u, v) => 1.05 - v); dots(420, 640, 20, (u, v) => v * 1.05); dots(640, 300, 16, u => u);
+  dots(480, 480, 24, (u, v) => 1.15 - Math.hypot(u - .5, v - .5) * 2); dots(300, 640, 15, (u, v) => 1 - v * .8);
+  // 바둑판
+  const checks = (w, h, n, warp) => sp('checks', w, h, x => {
+    const s = w / n; let y = 0, j = 0;
+    while (y < h) { const q = warp ? s * (1.3 - y / h) : s; for (let i = 0; i < n; i++) if ((i + j) % 2) x.fillRect(i * s, y, s + .5, q + .5); y += q; j++; }
+  });
+  checks(480, 480, 4); checks(640, 320, 8); checks(300, 600, 3, 1); checks(640, 480, 5, 1);
+  // 별표
+  sp('star', 560, 560, (x) => { burst(x, 280, 280, 270, 22, .72); x.fillStyle = PAPER; x.fill(); x.lineWidth = 9; x.stroke();
+    x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.translate(280, 285); x.rotate(-.16); face(x, 900, 122); x.fillText('BOLD', 0, 0); }, 'contain', null);
+  sp('star', 560, 560, (x) => { burst(x, 280, 280, 270, 16, .62); x.fill(); x.fillStyle = PAPER; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.translate(280, 285); x.rotate(.14); face(x, 100, 124); x.fillText('THIN', 0, 0); }, 'contain', null);
+  sp('star', 640, 420, (x, w, h) => { x.fillRect(0, 0, w, h); x.fillStyle = PAPER; for (const [a, b, r] of [[150, 130, 120], [430, 250, 190], [120, 350, 90], [600, 40, 90]]) { burst(x, a, b, r, 14, .5); x.fill(); } });
+  sp('star', 420, 640, (x) => { for (const [a, b, r] of [[210, 170, 200], [90, 440, 130], [320, 500, 170]]) { burst(x, a, b, r, 18, .66); x.fill(); } });
+  // 책등
+  const spines = (w, h, n, lean) => sp('spines', w, h, x => {
+    const bw = w / (n + (lean ? 1.4 : 0));
+    for (let i = 0; i < n; i++) {
+      const top = rnd(0, h * .16), last = lean && i === n - 1; x.save();
+      if (last) { x.translate(i * bw + bw * .3, h); x.rotate(.13); x.translate(-i * bw, -h); }
+      x.fillRect(i * bw + 3, top, bw - 6, h - top); x.fillStyle = PAPER;
+      const m = 5; for (let k = 0; k < m; k++) x.fillRect(i * bw + 3 + (bw - 6) * (k + .6) / m, top + 5, (bw - 6) / m * .45, h - top);
+      x.restore();
+    }
+  });
+  spines(420, 560, 4, 1); spines(640, 420, 7, 1); spines(260, 640, 3); spines(640, 280, 9);
+  // 활자
+  const type = (w, h, dark, fn, fit) => sp('type', w, h, (x) => { if (dark) x.fillStyle = PAPER; fn(x, w, h); }, fit, dark ? INK : PAPER);
+  type(640, 400, 1, (x, w, h) => para(x, w, h, 900, 58)); type(640, 400, 0, (x, w, h) => para(x, w, h, 900, 27, 30));
+  type(400, 640, 0, (x, w, h) => para(x, w, h, 900, 24, 60)); type(400, 640, 1, (x, w, h) => para(x, w, h, 100, 54, 12));
+  type(640, 240, 1, (x, w, h) => para(x, w, h, 900, 92, 5)); type(640, 420, 0, (x, w, h) => para(x, w, h, 100, 62, 44)); S.at(-1).light = true;
+  type(560, 560, 0, (x, w) => { for (let i = 0; i < 6; i++) { face(x, i % 2 ? 100 : 900, 118); x.fillText(WORD.join('') + WORD.join(''), 0, i * 93 - 8); } });
+  type(320, 640, 0, (x, w, h) => { for (let i = 0; i < 4; i++) { face(x, i % 2 ? 100 : 900, 74); for (let j = 0; j < 9; j++) x.fillText('BOLDTHIN'[(j + i * 4) % 8], i * 80 + 4, j * 72); } });
+  type(640, 300, 0, x => { face(x, 900, 330); x.fillText('900', 10, -20); }); type(640, 300, 1, x => { face(x, 100, 330); x.fillText('100', 20, -20); });
+  type(420, 420, 1, x => { face(x, 900, 420); x.fillText('B', 50, -20); }); type(420, 420, 0, x => { face(x, 900, 420); x.fillText('W', 6, -20); });
+  // 사진 (코드로 만든 달·언덕·꽃밭)
+  photo(130, 110, (u, v) => { const x = (u - .5) * 2.5, y = (v - .52) * 2.1, r = x * x + y * y; if (r > 1) return .04 + noise(u * 60, v * 60) ** 12;
+    const z = Math.sqrt(1 - r); return clamp((-x * .6 - y * .5 + z * .5) * .9 + (noise(u * 9, v * 9) - .5) * .5); });
+  photo(160, 100, (u, v) => { let c = .55 + (.5 - v) * .7; if (Math.hypot((u - .7) * 1.6, v - .25) < .13) c = 1;
+    for (let k = 0; k < 4; k++) if (v > .38 + k * .15 + (noise(u * (3 + k * 2) + k * 9, k) - .5) * .35) c = .5 - k * .14 + noise(u * 50, v * 50) * .16; return c; });
+  photo(100, 150, (u, v) => { const a = noise(u * 9, v * 13), b = noise(u * 24 + 5, v * 34); return clamp((a * b - .22) * 2.4); });
+  photo(150, 90, (u, v) => { const a = noise(u * 16, v * 10), b = noise(u * 40 + 5, v * 26); return clamp((a * b - .26) * 2.1); });
+  // 검은 종이 (층이 진 가장자리)
+  for (const [w, h, m, n] of [[7, 5, 80, 5], [5, 7, 80, 5], [6, 6, 80, 7], [9, 4, 70, 6]]) sp('black', w * m, h * m, x => {
+    for (let k = 0; k < n; k++) { const a = 2 + rnd(w / 2) | 0, b = 1 + rnd(h / 2) | 0; x.fillRect((rnd(w - a + 1) | 0) * m, (rnd(h - b + 1) | 0) * m, a * m, b * m); }
+    x.fillRect(m, m, (w - 2) * m, (h - 2) * m); }, 'cover', null);
+  sp('black', 64, 64, (x, w, h) => x.fillRect(0, 0, w, h));
+  for (const [w, h] of [[480, 320], [260, 520]]) sp('black', w, h, x => { const q = x.createLinearGradient(0, 0, 0, h); q.addColorStop(0, INK); q.addColorStop(.35, INK); q.addColorStop(1, PAPER); x.fillStyle = q; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < w * h / 10; i++) { x.fillStyle = i % 2 ? INK : PAPER; x.fillRect(rnd(w), rnd(h), 1.6, 1.6); } });
+}
+const POOL = ['dots', 'checks', 'star', 'spines', 'type', 'type', 'type', 'photo', 'photo'];
+const isVideo = u => /\.(mp4|webm)$/i.test(u), poster = u => u.replace(/\.(mp4|webm)$/i, '.jpg');
+const CELL = [[0, 0, 384, 240], [384, 0, 384, 240], [0, 240, 384, 240], [384, 240, 384, 240], [768, 0, 222, 480], [990, 0, 222, 480]], FILMS = [];
+function loadWorks() {
+  WORKS.forEach((w, i) => { w.k = w.fill; if (w.move) loadMove(w, i); w.images.slice(0, 6).forEach(u => {
+    const im = new Image(); im.src = poster(u); im.onload = () => {
+      const q = Math.min(1, 720 / Math.max(im.naturalWidth, im.naturalHeight)), W = im.naturalWidth * q | 0, H = im.naturalHeight * q | 0;
+      sp('w' + i, W, H, x => { x.drawImage(im, 0, 0, W, H);
+        x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);          // 흑백으로
+        x.globalCompositeOperation = 'overlay'; x.drawImage(x.canvas, 0, 0); });                            // 대비를 세게
+      const s = S.at(-1), n = mk(W, H), y = n.getContext('2d'); y.drawImage(s.c, 0, 0); y.globalCompositeOperation = 'difference'; y.fillStyle = '#fdfdfd'; y.fillRect(0, 0, W, H); s.neg = n;   // 검은 화면에서 음화가 되지 않게
+      if (w.tone === 'light') s.c = n; if (w.tone === 'dark') s.neg = null;                             // 바탕과 비슷한 그림은 뒤집어 붙여 글자 모양을 지킨다
+      if (w.k !== 'w' + i) { w.k = 'w' + i; POOL.push(w.k, w.k, w.k); } FILMS.find(f => f.i === i)?.join();
+    }; }); });
+}
+function loadMove(w, i) {                     // 멈춘 그림 조각을 같은 비율의 움직이는 칸으로 바꾼다. 흑백·음화는 영상에 이미 들어 있다
+  const v = document.createElement('video'), c = mk(1212, 480), f = {i, v, c, x:c.getContext('2d'), t:-1, join() {
+    if (f.t < 0) return; const l = S.filter(s => s.k === 'w' + i), n = [0, 4];
+    for (const s of l) { const q = CELL[s.a < 1 ? 4 + n[1]++ % 2 : n[0]++ % 4]; s.c = c; s.neg = null; s.q = q; s.a = q[2] / q[3]; } dirty = true; }};
+  v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.onloadeddata = films; v.src = w.move; FILMS.push(f);
+}
+function films() {                            // 보이는 영상만 돌린다
+  const run = (v, on) => { if (on && v.paused) v.play().catch(() => {}); if (!on && !v.paused) v.pause(); };
+  for (const f of FILMS) run(f.v, playing && opened < 0);
+  $$('#v-pics video').forEach(v => run(v, playing && v.seen && inside < 0));
+}
+function roll() {                             // 새 장면이 나왔을 때만 옮겨 그린다
+  for (const f of FILMS) { const t = Math.floor(f.v.currentTime * 24); if (f.v.readyState < 2 || t === f.t) continue; const first = f.t < 0; f.t = t; f.x.drawImage(f.v, 0, 0, 1212, 480); dirty = true; if (first) f.join(); }
+}
+function choose(a, kind, solid) {             // 자리 비율에 맞는 조각 고르기
+  let k = kind; if (!k || Math.random() < .2) k = Math.random() < (solid ? .42 : .3) ? 'black' : kind || pick(POOL);
+  const near = s => !(solid && s.light) && Math.abs(Math.log(s.a / a)) < (s.fit === 'contain' ? .4 : .75), l = S.filter(s => s.k === k && near(s));
+  return pick(l.length ? l : S.filter(s => s.k === k && s.fit === 'cover'));
+}
+let negative = false;
+function put(s, x, y, w, h, r, g = G) {       // 가운데 좌표로 붙이기
+  g.save(); g.translate(x, y); if (r) g.rotate(r);
+  const c = negative && s.neg || s.c, [cx, cy, cw, ch] = s.q || [0, 0, c.width, c.height];
+  if (s.fit === 'contain') { const m = Math.max(w, h) * 1.12; g.drawImage(c, -m / 2, -m / 2, m, m); }
+  else { const a = w / h, sw = a > s.a ? cw : ch * a, sh = a > s.a ? cw / a : ch; g.drawImage(c, cx, cy, sw, sh, -w / 2, -h / 2, w, h); }
+  g.restore();
+}
+
+/* ── 글자를 조각 자리로 나누기 ── */
+const M = 72;
+const STROKE = .118;                          // 영어 큰 글자의 획 두께 (가로 폭의 비율)
+function skeleton(x, ch, a) {                 // a = 세로/가로. 얇은 글자를 칸에 맞춰 늘인 뒤 사방으로 같은 두께만큼 불린다
+  const rx = M * STROKE / 2, ry = rx / a, gap = M * .075, t = mk(M, M), y = t.getContext('2d'); y.font = `100 100px ${FONT}`;
+  const b = [...ch].map(q => { const m = y.measureText(q); return {q, l:m.actualBoundingBoxLeft, w:m.actualBoundingBoxLeft + m.actualBoundingBoxRight, up:m.actualBoundingBoxAscent, h:m.actualBoundingBoxAscent + m.actualBoundingBoxDescent}; });
+  const wide = b.map(q => q.w < 14 ? 0 : q.w * (/[MNW]/.test(q.q) ? 1.45 : 1)), sum = wide.reduce((p, q) => p + q, 0) || 1, room = M - gap * (b.length - 1) - rx * 2 * b.length; let X = 0;
+  b.forEach((q, i) => { const w = room * wide[i] / sum; if (wide[i]) { y.setTransform(w / q.w, 0, 0, (M - ry * 2) / q.h, X + rx, ry); y.fillText(q.q, q.l, q.up); } else { y.resetTransform(); y.fillRect(X + rx - .5, ry, 1, M - ry * 2); } X += w + rx * 2 + gap; });
+  for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) if ((i / 8) ** 4 + (j / 8) ** 4 <= 1.1) x.drawImage(t, i / 8 * rx * .96, j / 8 * ry * .96);
+}
+function letter(ch, a = 1) {
+  const c = mk(M, M), x = c.getContext('2d', {willReadFrequently:true});
+  if (!/[가-힣]/.test(ch)) skeleton(x, ch, a); else {
+  x.font = `900 100px ${FONT}`; const m = x.measureText(ch), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  x.setTransform(M / w, 0, 0, M / Math.max(h, w * .82), 0, h < w * .82 ? (M - M * h / (w * .82)) / 2 : 0); x.fillText(ch, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent); }
+  const d = x.getImageData(0, 0, M, M).data, on = (X, Y) => X >= 0 && Y >= 0 && X < M && Y < M && d[(Y * M + X) * 4 + 3] > 120;
+  const cells = [];
+  for (let Y = 0; Y < M; Y++) for (let X = 0; X < M; X++) if (on(X, Y)) {
+    let a = X, b = X, e = Y, f = Y; while (on(a - 1, Y)) a--; while (on(b + 1, Y)) b++; while (on(X, e - 1)) e--; while (on(X, f + 1)) f++;
+    cells.push({X, Y, a, b:b + 1, e, f:f + 1, t:Math.min(b - a, f - e) + 1});
+  }
+  const T = cells.map(q => q.t).sort((a, b) => a - b)[cells.length >> 1], cov = new Uint8Array(M * M), slots = [];
+  const inside = (x0, y0, w, h) => { let n = 0, k = 0; for (let Y = Math.round(y0); Y < y0 + h; Y++) for (let X = Math.round(x0); X < x0 + w; X++) { k++; n += on(X, Y); } return n / k; };
+  for (let tries = 0; tries < 2200; tries++) {
+    const left = cells.filter(q => !cov[q.Y * M + q.X]); if (left.length < cells.length * .012) break;
+    const q = pick(left), H = q.b - q.a, V = q.f - q.e; let w, h, cx, cy;
+    if (H >= V) { h = Math.min(V, T * 1.05) * rnd(.84, 1.06); w = Math.min(H, T * rnd(.55, 1.45)); cx = clamp(q.X, q.a + w / 2, q.b - w / 2); cy = V > T * 1.4 ? clamp(q.Y, q.e + h / 2, q.f - h / 2) : (q.e + q.f) / 2; }
+    else { w = Math.min(H, T * 1.05) * rnd(.84, 1.06); h = Math.min(V, T * rnd(.55, 1.45)); cy = clamp(q.Y, q.e + h / 2, q.f - h / 2); cx = H > T * 1.4 ? clamp(q.X, q.a + w / 2, q.b - w / 2) : (q.a + q.b) / 2; }
+    if (inside(cx - w / 2, cy - h / 2, w, h) < (tries < 1500 ? .88 : .66)) continue;
+    for (let Y = Math.max(0, Math.round(cy - h / 2)); Y < Math.min(M, cy + h / 2); Y++) for (let X = Math.max(0, Math.round(cx - w / 2)); X < Math.min(M, cx + w / 2); X++) cov[Y * M + X] = 1;
+    slots.push({x:cx / M, y:cy / M, w:w / M, h:h / M, r:Math.random() < .14 ? rnd(-.14, .14) : 0, s:null});
+  }
+  // 카메라가 들어갈 자리: 가운데에 가장 가까운 획의 중심
+  const mid = cells.filter(q => q.t > T * .85).sort((p, q) => Math.hypot(p.X - M / 2, p.Y - M * .55) - Math.hypot(q.X - M / 2, q.Y - M * .55))[0];
+  const f = mid.b - mid.a >= mid.f - mid.e ? [mid.X, (mid.e + mid.f) / 2] : [(mid.a + mid.b) / 2, mid.Y];
+  return {slots, fx:f[0] / M, fy:f[1] / M, T:T / M, kind:null, field:[]};
+}
+const fill = L => L.slots.forEach(q => q.s = choose(q.w / q.h, L.kind, true));
+
+/* ── 화면 크기 ── */
+let W, H, dpr, L = [];
+function layout() {
+  W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr;
+  L = WORD.map((ch, i) => {
+    const p = sheets[i].querySelector('.pic'), zw = Math.min(p.offsetWidth, p.offsetHeight * 1.25), zh = Math.min(p.offsetHeight, zw * 1.45), l = letter(ch, zh / zw); l.kind = L[i]?.kind || null; fill(l);
+    l.zw = zw; l.zh = zh; l.x = p.offsetLeft + (p.offsetWidth - zw) / 2; l.y = p.offsetTop + (p.offsetHeight - zh) / 2;
+    l.FX = l.x + l.fx * zw; l.FY = l.y + l.fy * zh; l.field = [];
+    const side = sheets[i].querySelector('.side'); l.room = (side && side.offsetWidth ? side.offsetLeft : W) - l.FX - 8;   // 눈이 옆 글자나 화면 끝에 닿지 않게
+    const c = Math.max(105, Math.min(W, H) * .2);
+    for (let y = -c / 2; y < H + c; y += c * .8) for (let x = -c / 2; x < W + c; x += c * .8) {
+      const w = c * rnd(.7, 1.8), h = c * rnd(.6, 1.5);
+      l.field.push({x:x + rnd(-.3, .3) * c, y:y + rnd(-.3, .3) * c, w, h, r:Math.random() < .2 ? rnd(-.25, .25) : 0, s:choose(w / h), n:Math.random()});
+    }
+    l.field.sort(() => Math.random() - .5); return l;
+  });
+  dirty = true;
+}
+const where = v => { const i = Math.min(N - 1, Math.floor(v)); return {i, p:v - i}; };   // 자리 1.4 = 둘째 글자에서 셋째로 40% 넘어감
+
+/* ── 글자마다 있는 입구: 눈, 줄 ── */
+function eye(x, y, R, lid) {
+  const disc = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  if (lid) {
+    g.lineWidth = R * .13; g.strokeStyle = INK; g.fillStyle = PAPER; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(x - R * 1.95, y); g.quadraticCurveTo(x, y - R * 2.15, x + R * 1.95, y); g.quadraticCurveTo(x, y + R * 2.15, x - R * 1.95, y); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * .3; g.moveTo(x + Math.cos(a) * R * 1.45, y + Math.sin(a) * R * 1.3); g.lineTo(x + Math.cos(a) * R * 1.95, y + Math.sin(a) * R * 1.75); } g.stroke();
+  }
+  disc(R * .92, INK); g.fillStyle = PAPER; g.beginPath();
+  for (let k = 0; k < 40; k++) { const a = k * Math.PI / 20, d = .032; g.moveTo(x + Math.cos(a) * R * .3, y + Math.sin(a) * R * .3); g.lineTo(x + Math.cos(a - d) * R * .92, y + Math.sin(a - d) * R * .92); g.lineTo(x + Math.cos(a + d) * R * .92, y + Math.sin(a + d) * R * .92); }
+  g.fill(); disc(R * .36, PAPER); disc(R * .16, INK);
+}
+function lines(x, y, w, h, t) {               // 얇은 줄이 굵어져 면이 된다
+  g.fillStyle = PAPER; g.fillRect(x, y, w, h); g.fillStyle = INK; const n = 9, s = h / n;
+  for (let k = 0; k < n; k++) { const z = clamp(t * (1 + k * .12)), q = Math.max(1.2, s * z) + (z > .97 ? 2 : 0) ; g.fillRect(x, y + s * (k + .5) - q / 2, w, q); }
+}
+function wipe(c) {                            // 망점으로 덮기 0 없음 → 1 전부 검정
+  if (c <= 0) return; g.fillStyle = INK; if (c >= 1) return g.fillRect(0, 0, W, H);
+  const p = Math.max(26, Math.min(W, H) / 22); g.beginPath();
+  for (let j = 0; j * p < H + p; j++) for (let i = 0; i * p < W + p; i++) {
+    const r = clamp(c * 2 - (j * p / H)) * p * .76, X = (i + (j % 2) / 2) * p, Y = j * p; if (r > .4) { g.moveTo(X + r, Y); g.arc(X, Y, r, 0, 7); }
+  }
+  g.fill();
+}
+const grain = (() => { const c = mk(180, 180), x = c.getContext('2d'); for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(10,10,10,${rnd(.02, .11)})`; x.fillRect(rnd(180), rnd(180), rnd(.6, 1.6), rnd(.6, 1.6)); } return c; })();
+let grainAt = [0, 0], gp;
+
+/* ── 한 장 그리기 ── */
+let cover = reduce ? 0 : 1;
+function draw({i, p}) {
+  const into = p < .6, k = into ? i : i + 1, l = L[k], u = p / .6, v = (p - .6) / .4, inv = k % 2, C = [W / 2, H / 2]; negative = !!inv;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  gp ||= g.createPattern(grain, 'repeat'); g.save(); g.translate(...grainAt); g.fillStyle = gp; g.fillRect(-180, -180, W + 360, H + 360); g.restore();
+  const s = into ? Math.exp(Math.log(3.4) * u ** 1.4) : Math.exp(Math.log(2.6) * (1 - ease(v)) ** 1.3), m = into ? ease(u * 1.6) : 1 - ease(v);
+  const ox = lerp(l.FX, C[0], m), oy = lerp(l.FY, C[1], m), X = x => ox + (x - l.FX) * s, Y = y => oy + (y - l.FY) * s;
+  const vis = f => into ? f.n < (u - .06) / .34 : v > f.n * .12 && v < .32 + f.n * .5;
+  if (p) for (const f of l.field) if (vis(f)) { const x = X(f.x), y = Y(f.y), r = Math.max(f.w, f.h) * s; if (x > -r && y > -r && x < W + r && y < H + r) put(f.s, x, y, f.w * s, f.h * s, f.r); }
+  if (!(into && u > .75)) for (const q of l.slots) put(q.s, X(l.x + q.x * l.zw), Y(l.y + q.y * l.zh), q.w * l.zw * s, q.h * l.zh * s, q.r);
+  // 입구
+  const T = l.T * Math.min(l.zw, l.zh);
+  if (k % 2 === 0 && k < N - 1) {
+    const R0 = Math.min(T * .62, l.room / 2.05), z = into ? Math.exp(Math.log(Math.hypot(W, H) * .54 / (.16 * R0)) * u ** 1.15) : s; eye(ox, oy, R0 * z, R0 * z < Math.hypot(W, H));
+  } else if (k < N - 1) {
+    const e = into ? ease((u - .12) / .5) : 0, w = lerp(T * 1.3 * s, W, e), h = lerp(T * .92 * s, H, e), cx = lerp(ox, C[0], e), cy = lerp(oy, C[1], e);
+    lines(cx - w / 2, cy - h / 2, w, h, into ? lerp(.1, 1, clamp((u - .45) / .52) ** 1.6) : .1);
+  }
+  if (inv) { g.globalCompositeOperation = 'difference'; g.fillStyle = '#fdfdfd'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+  wipe(cover);
+  // 글자 판은 카메라와 같이 움직이다 컷으로 사라진다
+  const show = cover > .55 ? -1 : !p ? i : into ? (u < .12 ? i : -1) : v > .9 ? i + 1 : -1;
+  sheets.forEach((e, n) => { const on = n === show; if (e.classList.contains('on') !== on) { e.classList.toggle('on', on); e.inert = !on; }
+    if (on) e.style.transform = p ? `translate(${ox - l.FX * s}px,${oy - l.FY * s}px) scale(${s})` : 'none'; });
+  document.body.classList.toggle('inv', !!inv);
+  links.forEach((a, n) => n === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+
+/* ── 시간 ── */
+let pos = 0, at = 0, playing = !reduce, dirty = true, lastTick = 0, last = 0, glide = null, arrived = 0, wipeTo = 0, wipeMs = 700, after = null, opened = -1;
+const busy = () => glide || after || opened >= 0;
+function go(n) {                              // 화면 전환. 이웃한 글자는 속으로 들어가고, 건너뛸 때는 망점으로 덮는다
+  if (n < 0 || n >= N || n === at || after || opened >= 0) return;
+  const far = Math.abs(n - at) > 1; at = n; setHash(SPOT[n]);
+  if (reduce) { pos = n; dirty = true; }
+  else if (far) { glide = null; wipeMs = 420; wipeTo = 1; after = () => { pos = n; wipeTo = 0; arrived = performance.now(); }; }
+  else glide = {a:pos, b:n, t:0};
+}
+function restock(now) {                       // 스톱모션: 조각 몇 장만 갈아 끼운다
+  const w = where(pos), l = L[w.p < .6 ? w.i : w.i + 1];
+  for (let n = 0; n < (w.p ? 5 : 3); n++) { const q = pick(l.slots); q.s = choose(q.w / q.h, l.kind, true); q.r = Math.random() < .14 ? rnd(-.14, .14) : 0; }
+  if (w.p) for (let n = 0; n < 7; n++) { const f = pick(l.field); f.s = choose(f.w / f.h); }
+  grainAt = [rnd(180), rnd(180)]; lastTick = now; dirty = true;
+}
+function frame(now) {
+  const dt = Math.min(60, now - last || 16); last = now;
+  if (cover !== wipeTo) { cover += Math.sign(wipeTo - cover) * dt / wipeMs; if (Math.abs(cover - wipeTo) < dt / wipeMs) { cover = wipeTo; const f = after; after = null; f && f(); } dirty = true; }
+  if (glide) { glide.t += dt; const k = clamp(glide.t / TURN); pos = lerp(glide.a, glide.b, .5 - Math.cos(k * Math.PI) / 2); dirty = true; if (k === 1) { pos = glide.b; glide = null; arrived = now; } }
+  if (opened >= 0 && cover === wipeTo) { requestAnimationFrame(frame); return; }      // 작업을 보는 동안 포스터는 쉰다
+  if (playing) roll(); if (playing && now - lastTick > TICK) restock(now);
+  if (dirty) { draw(where(pos)); dirty = false; }
+  requestAnimationFrame(frame);
+}
+const label = () => { playBtn.textContent = $('#v-play').textContent = playing ? '멈춤' : '재생'; films(); };
+// 마우스·손가락·키 한 번 = 화면 하나
+let lastWheel = 0;
+addEventListener('wheel', e => {
+  const now = performance.now(), more = now - lastWheel < 160 && now - arrived < 500; lastWheel = now;       // 넘어온 직후 남은 휠 관성은 무시
+  if (!busy() && !more && !e.ctrlKey && Math.abs(e.deltaY) > 3) go(at + Math.sign(e.deltaY));
+}, {passive:true});
+let ty = null;
+addEventListener('touchstart', e => ty = e.touches.length === 1 ? e.touches[0].clientY : null, {passive:true});
+addEventListener('touchmove', e => { if (ty === null || busy()) return; const d = ty - e.touches[0].clientY; if (Math.abs(d) > 36) { ty = null; go(at + Math.sign(d)); } }, {passive:true});
+addEventListener('keydown', e => {
+  if (busy() || e.key === ' ' && e.target.closest('a,button')) return;
+  const n = {ArrowDown:at + 1, PageDown:at + 1, ' ':at + 1, ArrowUp:at - 1, PageUp:at - 1, Home:0, End:N - 1}[e.key]; if (n !== undefined) { e.preventDefault(); go(n); }
+});
+// 콜라주: 마우스가 지나간 조각은 바뀌고, 누르면 그 속으로 들어간다
+const spot = e => { const l = L[at], x = (e.clientX - l.x) / l.zw, y = (e.clientY - l.y) / l.zh; return e.target === cv && !busy() && x > 0 && x < 1 && y > 0 && y < 1 ? {l, x, y} : null; };
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !L.length) return; const h = spot(e); cv.style.cursor = h ? 'pointer' : ''; if (!h || !playing) return;
+  for (const q of h.l.slots) { const on = Math.abs(h.x - q.x) < q.w / 2 + .03 && Math.abs(h.y - q.y) < q.h / 2 + .03; if (on && !q.on) { q.s = choose(q.w / q.h, h.l.kind, true); q.r = rnd(-.16, .16); dirty = true; } q.on = on; }
+});
+cv.addEventListener('click', e => { if (spot(e)) go((at + 1) % N); });
+playBtn.onclick = $('#v-play').onclick = () => { playing = !playing; label(); };
+$$('a[href^="#"]').forEach(a => a.onclick = e => { e.preventDefault(); if (!glide) go(SPOT.indexOf(a.hash)); });
+const btns = $$('#list button');
+function setKind(n) { const l = L[1], k = n < 0 ? null : WORKS[n].k; btns.forEach((b, i) => b.classList.toggle('on', i === n)); if (l.kind === k) return; l.kind = k; fill(l); dirty = true; }
+btns.forEach((b, n) => { b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && setKind(n)); b.onfocus = () => b.matches(':focus-visible') && setKind(n); b.onclick = () => { if (busy()) return; setKind(n); location.hash = 'work-' + (n + 1); }; });
+$('#list').addEventListener('pointerleave', e => e.pointerType === 'mouse' && setKind(-1));
+
+/* ── 작업 상세 화면: 주소 #work-1 부터 ── */
+const view = $('#view'), num = n => (n + WORKS.length) % WORKS.length;
+function sample(kind, n) {                    // 그림이 없을 때 쓰는 예시: 큰 글자 / 무늬 한 장 / 조각 모음
+  const [w, h] = n ? [900, 1100] : [1600, 1000], c = mk(w, h), x = c.getContext('2d'), old = negative; negative = false;
+  x.fillStyle = PAPER; x.fillRect(0, 0, w, h);
+  if (n === 0) { const l = letter(pick(WORD), (h + 80) / (w - 120)); for (const q of l.slots) put(choose(q.w / q.h, kind, true), 60 + q.x * (w - 120), -40 + q.y * (h + 80), q.w * (w - 120), q.h * (h + 80), q.r, x); }
+  if (n === 1) put(choose(w / h, kind).k === kind ? S.filter(s => s.k === kind).sort((a, b) => Math.abs(a.a - w / h) - Math.abs(b.a - w / h))[0] : pick(S), w / 2, h / 2, w, h, 0, x);
+  if (n === 2) for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) put(choose(1, (i + j) % 3 ? kind : 'black'), (i + .5) * w / 4, (j + .5) * h / 5, w / 4 * rnd(.8, 1.5), h / 5 * rnd(.7, 1.3), rnd(-.12, .12), x);
+  negative = old; c.className = n ? 'half' : ''; c.setAttribute('role', 'img'); c.setAttribute('aria-label', '예시 그림'); return c;
+}
+function pair() {                             // 세로 그림은 두 장씩 나란히, 짝이 없으면 가운데
+  const a = [...$('#v-pics').children], tall = e => (e.naturalHeight || e.videoHeight) > (e.naturalWidth || e.videoWidth) * 1.05;
+  for (let i = 0; i < a.length; i++) if (a[i].tagName !== 'CANVAS') { const two = tall(a[i]) && a[i + 1] && tall(a[i + 1]); a[i].className = two ? 'half' : tall(a[i]) ? 'solo' : ''; if (two) a[++i].className = 'half'; }
+}
+const eyes = new IntersectionObserver(l => { l.forEach(e => e.target.seen = e.isIntersecting); films(); }, {root:$('#view'), rootMargin:'10%'});
+function show(n) {
+  const w = WORKS[n], next = WORKS[num(n + 1)]; opened = n;
+  $('#v-name').textContent = w.title; $('#v-text').textContent = w.text; $('#v-site').hidden = !w.site;
+  $('#v-dl').innerHTML = [['분야', w.kind], ['연도', w.year], ['맡은 일', w.role]].filter(q => q[1]).map(q => `<div><dt>${q[0]}</dt><dd>${esc(q[1])}</dd></div>`).join('');
+  $('#v-pics').replaceChildren(...(w.images.length ? w.images.map((u, i) => {
+    if (isVideo(u)) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'metadata'; v.poster = poster(u); v.onloadedmetadata = pair; v.src = u; v.setAttribute('aria-label', `${w.title} 움직이는 모습 ${i + 1}`); eyes.observe(v); return v; }
+    const m = new Image(); m.onload = pair; m.src = u; m.alt = `${w.title} ${i + 1}`; return m; }) : [0, 1, 2].map(i => sample(w.fill, i)))); $('#v-play').hidden = !$('#v-pics video'); films();
+  $('#v-more').innerHTML = `다음 작업<br><b>${esc(next.title)}</b>`;
+  view.hidden = false; view.scrollTop = 0; for (const e of ['main', 'nav']) $(e).inert = true; view.focus({preventScroll:true}); enter(); document.title = `${w.title}, 프로덕트 디자이너 포트폴리오`;
+}
+function hide() { enter(); view.hidden = true; eyes.disconnect(); $('#v-pics').replaceChildren(); films(); for (const e of ['main', 'nav']) $(e).inert = false; document.title = '프로덕트 디자이너 포트폴리오'; }
+/* ── 작업 안의 사이트: 주소 #site-1 부터. 메인 안에서 전체 화면으로 뜬다 ── */
+const site = $('#site'); let inside = -1;
+function enter() {
+  const n = location.hash.startsWith('#site-') && WORKS[opened]?.site ? opened : -1; if (n === inside) return;
+  const left = inside; inside = n; $('#site iframe')?.remove(); site.hidden = n < 0; view.inert = n >= 0; view.style.visibility = n < 0 ? '' : 'hidden'; films();   // 뒤의 작업 화면은 바로 치워 겹쳐 보이지 않게
+  if (n < 0) { if (left === opened) $('#v-site').focus({preventScroll:true}); return; }
+  const f = document.createElement('iframe'); f.allow = 'autoplay *'; if (location.protocol !== 'file:') f.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';   // 파일로 열 때 막으면 안쪽 그림이 안 나온다
+  f.title = $('#site-name').textContent = WORKS[n].title; f.onload = () => f.focus(); f.src = WORKS[n].site; site.append(f);
+}
+let dress = null; try { dress = localStorage.getItem('disc-player'); } catch {}      // 안쪽 사이트는 저장이 막힐 수 있어, 꾸민 플레이어를 여기서 맡아 둔다
+addEventListener('message', e => { const f = $('#site iframe'), d = e.data?.disc; if (!f || e.source !== f.contentWindow || typeof d !== 'string' || d.length > 40000) return;
+  if (d === '?') { if (dress) f.contentWindow.postMessage({disc:dress}, '*'); } else { dress = d; try { localStorage.setItem('disc-player', d); } catch {} } });
+const leave = () => { setHash('#work-' + (inside + 1)); route(); };
+$('#v-site').onclick = () => location.hash = 'site-' + (opened + 1); $('#site-close').onclick = leave;
+function route() {
+  const m = /^#(?:work|site)-(\d+)$/.exec(location.hash), n = m ? +m[1] - 1 : -1;
+  if (WORKS[n]) {
+    if (opened === n && !view.hidden) return enter();
+    if (opened >= 0) { opened = n; return view.hidden || show(n); }      // 아직 덮는 중이면 마지막에 고른 작업만 뜬다
+    pos = at = 1; glide = after = null; opened = n; dirty = true;
+    if (reduce || cover === 1) { wipeTo = cover; draw(where(pos)); return show(n); }
+    wipeMs = 480; wipeTo = 1; after = () => show(opened);
+  } else {
+    if (opened >= 0) { const b = btns[opened]; opened = -1; hide(); setKind(-1); wipeMs = 480; wipeTo = 0; after = () => { draw(where(pos)); b.focus({preventScroll:true}); }; if (reduce) { after(); after = null; } dirty = true; return; }
+    go(SPOT.indexOf(location.hash));
+  }
+}
+const setHash = h => { try { history.replaceState(null, '', h); } catch { location.hash = h; } };
+const step = d => { setHash('#work-' + (num(opened + d) + 1)); route(); };
+const shut = () => { setHash('#work'); route(); };
+$('#v-prev').onclick = () => step(-1); $('#v-next').onclick = $('#v-more').onclick = () => step(1); $('#v-close').onclick = shut;
+addEventListener('hashchange', route);
+addEventListener('keydown', e => { if (inside >= 0) { if (e.key === 'Escape') leave(); return; } if (view.hidden) return; if (e.key === 'Escape') shut(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+/* ── 시작 ── */
+(async () => {
+  label(); sheets.forEach(e => e.inert = true);
+  const all = WORD.join('') + PARA + 'BOLDTHINW900100';
+  await Promise.race([Promise.all([document.fonts.load('900 40px Pretendard', all), document.fonts.load('100 40px Pretendard', all)]).catch(() => {}), new Promise(r => setTimeout(r, 3500))]);
+  makeScraps(); loadWorks(); layout();
+  pos = at = Math.max(0, SPOT.indexOf(location.hash));
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+  route(); requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>
