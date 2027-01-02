@@ -31,7 +31,7 @@ button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;text-a
 #places span{font-weight:600}
 #places button:hover{background:#f1f2f3}#places button[aria-current]{background:var(--ink);color:#fff;padding-left:14px}#places button[aria-current] b{color:#ff7a40}#places li:first-child button[aria-current] b{color:#fff}
 #note{margin-top:20px;font-size:13px;line-height:1.55;color:var(--sub)}
-#stage{position:relative;overflow:hidden;background:#ebeced}
+#stage{position:relative;overflow:hidden;background:#b0b5bb}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;visibility:hidden}.ready #gl{visibility:visible}#gl.grab{cursor:grabbing}
 #pins button{position:absolute;left:0;top:0;width:0;height:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #pins button.on{opacity:1;visibility:visible;transition:opacity .3s}
@@ -41,8 +41,13 @@ button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;text-a
 #auto{position:absolute;right:18px;bottom:18px;display:flex;align-items:center;gap:9px;padding:10px 14px;background:#fff;font-weight:600;font-size:14px;line-height:1.3}
 #auto svg{width:14px;height:14px;fill:currentColor}#auto[aria-pressed=true] .go,#auto[aria-pressed=false] .stop{display:none}#auto:hover{background:var(--ink);color:#fff}
 #zoom{position:absolute;right:18px;bottom:72px;display:grid;gap:1px;background:var(--line)}#zoom button{width:44px;height:44px;display:grid;place-items:center;background:#fff}#zoom button:hover{background:var(--ink);color:#fff}#zoom svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+#day{position:absolute;right:18px;top:18px;display:flex;align-items:center;background:#fff;font-weight:600;font-size:14px;line-height:1.3}body:not(.ready) #day{visibility:hidden}
+#flow{display:flex;align-items:center;gap:9px;padding:10px 12px 10px 14px}#flow:hover{background:var(--ink);color:#fff}#flow svg{width:14px;height:14px;fill:currentColor}#flow[aria-pressed=true] .go,#flow[aria-pressed=false] .stop{display:none}#clock{min-width:2.9em}
+#hour{-webkit-appearance:none;appearance:none;width:190px;height:38px;margin:0 14px 0 4px;background:none;cursor:pointer}
+#hour::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#1d2740 22%,#e88a4a 28%,#a9cdf0 38%,#a9cdf0 66%,#e88a4a 77%,#1d2740 83%)}#hour::-moz-range-track{height:4px;background:linear-gradient(90deg,#1d2740 22%,#e88a4a 28%,#a9cdf0 38%,#a9cdf0 66%,#e88a4a 77%,#1d2740 83%)}
+#hour::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:20px;margin-top:-8px;background:var(--ink)}#hour::-moz-range-thumb{width:12px;height:20px;border:0;border-radius:0;background:var(--ink)}
 #hint{position:absolute;left:18px;bottom:18px;padding:10px 14px;background:#fff;font-weight:600;font-size:14px;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}.ready #hint:not(.done){opacity:1;visibility:visible;transition:opacity .5s 1.2s}#hint .t{display:none}@media(pointer:coarse){#hint .m{display:none}#hint .t{display:inline}}
-#boot{position:absolute;inset:0;display:grid;place-items:center;background:#ebeced;font-weight:600;transition:opacity .5s,visibility 0s .5s}#boot.done{opacity:0;visibility:hidden}
+#boot{position:absolute;inset:0;display:grid;place-items:center;background:#b0b5bb;font-weight:600;transition:opacity .5s,visibility 0s .5s}#boot.done{opacity:0;visibility:hidden}
 @media(max-width:1100px){body{grid-template-columns:320px minmax(0,1fr)}:root{--pad:22px}#num{font-size:78px}}
 @media(max-height:760px) and (min-width:821px){#now{padding-top:18px}#num{font-size:80px}#places{margin-top:14px}#places button{padding:8px 0}#note{margin-top:12px}}
 @media(max-width:820px){
@@ -56,7 +61,7 @@ button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;text-a
 }
 @media(max-height:500px) and (max-width:950px){body{grid-template-columns:300px minmax(0,1fr);grid-template-rows:none}#stage{order:0}#panel{overflow-y:auto;padding:12px 16px}#parks{position:static;background:none;font-size:17px;gap:4px}#parks button{padding:4px 10px 4px 0}#parks button[aria-pressed=true]{background:none;color:var(--ink)}#now{display:block;margin-top:8px}#num{font-size:56px}#text{min-height:0}#places{display:block}#places li+li{border-left:0}#places button{flex-direction:row;gap:12px;padding:6px 0}#places b{width:76px;font-size:20px}}
 .bare,.bare body{overscroll-behavior:auto}.bare body{grid-template:minmax(0,1fr)/minmax(0,1fr)}.bare #panel{position:absolute;left:0;top:0;z-index:2;padding:0;overflow:visible}.bare #now,.bare #places,.bare #note{display:none}.bare #parks{position:static;gap:0;font-size:17px}.bare #parks button{padding:9px 14px;background:#fff}.bare #parks button[aria-pressed=true]{background:var(--ink);color:#fff}.bare #gl{touch-action:pan-y}.bare #stage{order:0;grid-area:1/1}
-@media(max-width:820px){#zoom{right:0;bottom:44px}#hint{left:0;bottom:0;font-size:13px;padding:9px 12px}body:not(.ready) #zoom{visibility:hidden}}
+@media(max-width:820px){#day{right:0;top:0;font-size:13px}#flow{padding:10px 8px 10px 10px;gap:6px}#hour{width:clamp(70px,24vw,190px);margin:0 10px 0 2px}#zoom{right:0;bottom:44px}#hint{left:0;bottom:0;font-size:13px;padding:9px 12px}body:not(.ready) #zoom{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -71,6 +76,7 @@ button{color:inherit;font:inherit;background:none;border:0;cursor:pointer;text-a
   <canvas id="gl" aria-label="공원 3D 모형. 끌어서 돌리고 휠로 다가갑니다" role="img"></canvas>
   <div id="pins"></div>
   <button id="auto" aria-pressed="true"><svg class="stop" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg><svg class="go" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 1l10 6-10 6z"/></svg><span>둘러보기 멈추기</span></button>
+  <div id="day" role="group" aria-label="하루의 시각"><button id="flow" aria-pressed="true"><svg class="stop" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg><svg class="go" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 1l10 6-10 6z"/></svg><span id="clock">09:00</span></button><input id="hour" type="range" min="0" max="1439" step="1" value="540" aria-label="시각"></div>
   <div id="zoom" role="group" aria-label="확대와 축소"><button data-z=".72" aria-label="다가가기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></button><button data-z="1.38" aria-label="물러나기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button></div>
   <p id="hint"><span class="m">끌어서 돌리기, 휠로 확대, 오른쪽 단추로 끌어 옮기기</span><span class="t">끌어서 돌리기, 두 손가락으로 옮기기</span></p>
   <div id="boot">모형을 올리는 중</div>
