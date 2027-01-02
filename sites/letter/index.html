@@ -69,7 +69,7 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
 #modes button{min-height:48px;padding:0 16px!important;border:1.5px solid var(--ink);border-radius:24px;background:var(--paper)}#modes button:hover{background:var(--line)}#modes button[aria-pressed=true]{font-weight:800;background:var(--lime)}
 
 /* 자판과 게시판 */
-#kbox canvas{position:absolute;left:calc(var(--u)*-.9);top:calc(var(--u)*-.4);width:calc(100% + var(--u)*1.2);height:calc(100% + var(--u)*.8);cursor:pointer;touch-action:manipulation;outline-offset:-16px}#kb:focus:not(:focus-visible){outline:0}
+#kbox canvas{position:absolute;left:calc(var(--u)*-.9);top:calc(var(--u)*-.4);width:calc(100% + var(--u)*1.2);height:calc(100% + var(--u)*.8);cursor:pointer;touch-action:manipulation;outline-offset:-16px}#kb:focus:not(:focus-visible),#about:has(#memo:not([hidden])) #kb{outline:0}
 #hint{align-self:end}#memo{display:flex;flex-direction:column;background:var(--paper);border-block:2px solid var(--ink);animation:unfold .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}#memo[hidden]{display:none}
 @keyframes unfold{from{clip-path:inset(0 100% 0 0);transform:translateX(calc(var(--u)*-.5))}to{clip-path:inset(0 -8px 0 0);transform:none}}
 #paper{flex:1;padding:16px;overflow-y:auto;outline:0;font-weight:800;font-size:calc(var(--u)*.3);line-height:1.25;letter-spacing:-.04em;white-space:pre-wrap;word-break:break-all;cursor:text}
