@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MacBook Pro, 움직이는 레터</title>
+<title>MacBook Pro, Moving Letters</title>
 <meta name="claude:search" content="A full scrolling website about moving letters, laid out on a visible square grid with a lot of empty cells. Warm off-white paper, oversized headlines pairing black and thin weights, large 3D renders of a floating laptop overlapping the type, 2D line drawings of the same laptop, very little text and a single lime dot that hops from section to section as you scroll. Five words, each with its own way of moving: assembling, rolling, sliding, splitting, switching. Visitors can type their own word. Swiss grid, kinetic typography.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
@@ -26,7 +26,7 @@ img,canvas{display:block;width:100%;height:100%}img{object-fit:contain}
 h1,h2,.big{font-weight:900;font-size:calc(var(--u)*.74);line-height:.94;letter-spacing:-.055em}
 h1,h2{padding:16px 16px 0}
 h1 span,h2 span{display:block}h1 span+span,h2 span+span,.thin{font-weight:100}.sub{display:block;font-weight:800;font-size:clamp(17px,calc(var(--u)*.157),20px);letter-spacing:-.03em}h2 span+span{margin-left:8px}
-.note,.sec small,nav{font:300 clamp(15px,calc(var(--u)*.125),16px)/24px Pretendard,"Noto Sans KR",sans-serif;font-style:normal}
+.note,.sec small{font:300 clamp(15px,calc(var(--u)*.125),16px)/24px Pretendard,"Noto Sans KR",sans-serif;font-style:normal}
 .note{padding:16px 16px 0}
 .dot::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--lime);margin-right:.6em}
 .round{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none}
@@ -47,7 +47,7 @@ h1 span,h2 span{display:block}h1 span+span,h2 span+span,.thin{font-weight:100}.s
 #top{--r:1;align-items:start}
 #logo{display:flex;align-items:center;gap:8px;padding-left:16px;align-self:center;font-weight:900;letter-spacing:-.03em;min-height:48px}
 #logo i{width:32px;height:32px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font:900 19px/1 Pretendard;padding-bottom:2px}
-nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a,nav button{min-height:24px}nav a:hover,#play:hover,.link:hover{text-decoration:underline;text-underline-offset:4px}
+#play:hover,.link:hover{text-decoration:underline;text-underline-offset:4px}
 #play{margin-right:16px;align-self:center;justify-self:end;min-height:44px;white-space:nowrap}
 #hero canvas{pointer-events:auto}
 #hero header{position:relative;z-index:5}#lap canvas{width:calc(100% + var(--u)*2);height:calc(100% + var(--u)*2)}#lap canvas,#lap img{position:absolute;inset:calc(var(--u)*-1);touch-action:pan-y;cursor:grab;outline-offset:-4px}#lap canvas:active{cursor:grabbing}#lap img{object-fit:contain}
@@ -70,7 +70,7 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
 
 /* 자판과 게시판 */
 #kbox canvas{position:absolute;left:calc(var(--u)*-.9);top:calc(var(--u)*-.4);width:calc(100% + var(--u)*1.2);height:calc(100% + var(--u)*.8);cursor:pointer;touch-action:manipulation;outline-offset:-16px}#kb:focus:not(:focus-visible),#about:has(#memo:not([hidden])) #kb{outline:0}
-#tip{position:fixed;z-index:30;top:24px;right:24px;pointer-events:none}#tip>div{display:flex;align-items:center;width:344px;max-width:calc(100vw - 32px);background:var(--paper);border:2px solid var(--ink);border-radius:24px;box-shadow:0 16px 40px rgb(12 12 11/.18);opacity:0;visibility:hidden;transform:translateX(calc(100% + 32px));transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .4s,visibility 0s .7s}#tip.on>div{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}#tip-go{flex:1;display:flex;align-items:center;gap:16px;padding:16px 0 16px 16px;text-align:left;border-radius:24px 0 0 24px}#tip-go i{flex:none;width:48px;height:48px;border-radius:12px;background:var(--lime);display:grid;place-items:center;font:900 22px/1 Pretendard}#tip.on #tip-go i{animation:tap 1.8s .9s ease-in-out 3}@keyframes tap{0%,40%,100%{transform:none}20%{transform:translateY(4px) scale(.92)}}#tip b{display:block;font-size:17px;font-weight:800;line-height:24px}#tip small{display:block;font-size:14px;font-weight:400;line-height:24px}#tip-x{width:48px;height:48px;margin-right:8px;font-size:22px;font-weight:300;border-radius:50%}#tip-x:hover{background:var(--line)}@media(max-width:860px){#tip{top:auto;bottom:24px;left:16px;right:16px}#tip>div{width:100%;transform:translateY(calc(100% + 40px))}}@media(prefers-reduced-motion:reduce){#tip>div{transition:none}#tip.on #tip-go i{animation:none}}
+#tip{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none}#tip>div{display:flex;align-items:center;width:344px;max-width:100%;background:var(--paper);border:2px solid var(--ink);border-radius:24px;box-shadow:0 16px 40px rgb(12 12 11/.18);opacity:0;visibility:hidden;transform:translateY(40px) scale(.92);transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .4s,visibility 0s .7s}#tip.on>div{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}#tip-go{flex:1;display:flex;align-items:center;gap:16px;padding:16px 0 16px 16px;text-align:left;border-radius:24px 0 0 24px}#tip-go i{flex:none;width:48px;height:48px;border-radius:12px;background:var(--lime);display:grid;place-items:center;font:900 22px/1 Pretendard}#tip.on #tip-go i{animation:tap 1.8s .9s ease-in-out 3}@keyframes tap{0%,40%,100%{transform:none}20%{transform:translateY(4px) scale(.92)}}#tip b{display:block;font-size:17px;font-weight:800;line-height:24px}#tip small{display:block;font-size:14px;font-weight:400;line-height:24px}#tip-x{width:48px;height:48px;margin-right:8px;font-size:22px;font-weight:300;border-radius:50%}#tip-x:hover{background:var(--line)}@media(prefers-reduced-motion:reduce){#tip>div{transition:none}#tip.on #tip-go i{animation:none}}
 #memo{display:flex;flex-direction:column;background:var(--paper);border-block:2px solid var(--ink);animation:unfold .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}#memo[hidden]{display:none}
 @keyframes unfold{from{clip-path:inset(0 100% 0 0);transform:translateX(calc(var(--u)*-.5))}to{clip-path:inset(0 -8px 0 0);transform:none}}
 #paper{flex:1;padding:16px;overflow-y:auto;outline:0;font-weight:800;font-size:calc(var(--u)*.3);line-height:1.25;letter-spacing:-.04em;white-space:pre-wrap;word-break:break-all;cursor:text}
@@ -113,7 +113,7 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
   #modes button{padding:0 12px!important}#modes{padding-left:8px!important}
   
   #kbox canvas{left:-16px;width:calc(100% + 32px)}#paper{font-size:24px}#open{height:340vh}#how #pin .xl{top:16px}.val{font-size:32px}#tags li{padding:8px}
-  nav{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 0 0 16px}#mail{white-space:nowrap;font-size:calc(var(--u)*.26);letter-spacing:-.05em}nav a{min-height:48px;display:flex;align-items:center}
+  #mail{white-space:nowrap;font-size:calc(var(--u)*.26);letter-spacing:-.05em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -125,21 +125,20 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
 <section class="sec" id="hero">
   <header class="g">
     <a id="logo" href="#hero" style="--r:1;--c:1;--w:2"><i>l</i>letter</a>
-    <nav aria-label="메뉴" style="--r:1;--c:7;--w:2;--mr:2;--mc:1;--mw:4"><a class="dot" href="#work">살펴보기</a><a class="dot" href="#play-word">써 보기</a><a class="dot" href="#about">자판</a><a class="dot" href="#specs">사양</a></nav>
-    <button id="play" class="note" type="button" style="--r:1;--c:9;--mc:3;--mw:2;padding:0">움직임 멈추기</button>
+    <button id="play" class="note" type="button" style="--r:1;--c:9;--mc:3;--mw:2;padding:0">Pause motion</button>
   </header>
   <div class="g">
     <h1 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>MacBook</span><span style="margin-left:calc(var(--u)*var(--pro))">Pro</span></h1>
-    <div id="lap" class="front" style="--r:2;--c:1;--h:5;--w:8;--mr:2;--mc:1;--mh:5;--mw:4"><canvas tabindex="0" role="img" aria-label="공중에 뜬 노트북 3D 모형. 화면에서 글자가 움직입니다. 끌거나 화살표 키로 돌립니다"></canvas></div>
+    <div id="lap" class="front" style="--r:2;--c:1;--h:5;--w:8;--mr:2;--mc:1;--mh:5;--mw:4"><canvas tabindex="0" role="img" aria-label="Floating 3D laptop with words moving on its screen. Drag or use the arrow keys to turn it"></canvas></div>
     <i class="stop" data-x=".3" data-y=".3" style="--r:1;--c:8;--mr:1;--mc:4"></i>
-    <a class="down" href="#work" aria-label="내려 보기" style="--r:6;--c:1;--mr:7;--mc:1"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M54 5H21v46M5 36l16 18 16-18"/></svg></a>
+    <a class="down" href="#work" aria-label="Scroll down" style="--r:6;--c:1;--mr:7;--mc:1"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M54 5H21v46M5 36l16 18 16-18"/></svg></a>
   </div>
 </section>
 
 <section class="sec" id="work">
   <div class="g">
     <h2 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>Look</span><span style="margin-left:calc(var(--u)*var(--clo))">Closer</span></h2>
-    <img class="front" src="models/m-stack.webp" alt="위아래로 겹쳐 뜬 노트북 두 대, 3D 렌더링" loading="lazy" style="--r:1;--c:4;--h:6;--w:6;--mr:2;--mc:1;--mh:5;--mw:4">
+    <img class="front" src="models/m-stack.webp" alt="Two floating laptops, one open and one closed, 3D render" loading="lazy" style="--r:1;--c:4;--h:6;--w:6;--mr:2;--mc:1;--mh:5;--mw:4">
     <i class="stop" data-x=".3" data-y=".3" style="--r:5;--c:2;--mr:6;--mc:4"></i>
     <div id="rows" style="--r:7;--c:1;--mr:7;--mw:4"></div>
   </div>
@@ -148,9 +147,9 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
 <section class="sec" id="play-word">
   <div class="g">
     <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mr:1;--mw:4"><span>Your</span><span>Turn</span></h2>
-    <input id="word" maxlength="8" value="macbook" placeholder="써 보세요" aria-label="움직일 단어" autocomplete="off" spellcheck="false" autocapitalize="off" style="--r:3;--c:1;--w:9;--mr:3;--mw:4;--mh:2">
-    <div id="modes" role="group" aria-label="움직임" style="--r:4;--c:1;--w:9;--mr:5;--mw:4;--mh:2;padding-left:16px"></div>
-    <canvas id="b-word" role="img" aria-label="적은 단어가 움직이는 모습" style="--r:3;--c:1;--w:9;--h:1;--mr:3;--mw:4;--mh:2;pointer-events:none;z-index:1"></canvas>
+    <input id="word" maxlength="8" value="macbook" placeholder="Type here" aria-label="Word to animate" autocomplete="off" spellcheck="false" autocapitalize="off" style="--r:3;--c:1;--w:9;--mr:3;--mw:4;--mh:2">
+    <div id="modes" role="group" aria-label="Motion" style="--r:4;--c:1;--w:9;--mr:5;--mw:4;--mh:2;padding-left:16px"></div>
+    <canvas id="b-word" role="img" aria-label="Your word in motion" style="--r:3;--c:1;--w:9;--h:1;--mr:3;--mw:4;--mh:2;pointer-events:none;z-index:1"></canvas>
     <i class="stop" data-x=".3" data-y=".3" style="--r:4;--c:9;--mr:6;--mc:4"></i>
   </div>
 </section>
@@ -158,12 +157,12 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
 <section class="sec" id="about">
   <div class="g">
     <h2 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>Every</span><span>Key</span></h2>
-    <div id="kbox" class="front" style="--r:2;--c:1;--h:6;--w:6;--mr:2;--mc:1;--mh:4;--mw:4"><canvas id="kb" tabindex="0" role="application" aria-label="노트북 자판 3D. 누르면 옆에 게시판이 열리고 글자가 적힙니다. 이 컴퓨터의 자판으로도 칠 수 있습니다"></canvas></div>
+    <div id="kbox" class="front" style="--r:2;--c:1;--h:6;--w:6;--mr:2;--mc:1;--mh:4;--mw:4"><canvas id="kb" tabindex="0" role="application" aria-label="3D laptop keyboard. Press a key to open the board and type. Your own keyboard works too"></canvas></div>
     <i class="stop" data-x=".3" data-y=".3" style="--r:2;--c:9;--mr:1;--mc:4"></i>
     <div id="memo" class="front" style="--r:3;--c:7;--h:5;--w:3;--mr:6;--mc:1;--mh:5;--mw:4" hidden>
-      <div id="paper" tabindex="0" role="textbox" aria-multiline="true" aria-label="게시판에 쓸 글"><span id="typed"></span><i id="caret"></i></div>
-      <div id="tools"><button type="button" id="lang" aria-label="한글과 영어 바꾸기">한글</button><button type="button" id="post">올리기</button></div>
-      <ol id="posts" aria-label="올린 글"></ol>
+      <div id="paper" tabindex="0" role="textbox" aria-multiline="true" aria-label="Your note"><span id="typed"></span><i id="caret"></i></div>
+      <div id="tools"><button type="button" id="lang" aria-label="Switch between Korean and English">KO</button><button type="button" id="post">Post</button></div>
+      <ol id="posts" aria-label="Posted notes"></ol>
     </div>
   </div>
 </section>
@@ -172,38 +171,38 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
   <i class="stop" data-x="3.5" data-y=".5" style="position:absolute;left:var(--x);top:0"></i>
   <div id="open"><div id="pin">
     <h2 class="xl one" lang="en"><span>Inside</span><span>Out</span></h2>
-    <canvas id="stage" role="img" aria-label="노트북이 덮이고 뒤집힌 뒤, 밑판, 로직 보드, 팬, 스피커, 배터리, 화면으로 나뉘어 떠오르는 3D"></canvas>
-    <ul id="tags"><li><b class="sub dot">칩</b><span class="val">M6</span></li><li><b class="sub dot">배터리 최대</b><span class="val">24시간</span></li><li><b class="sub dot">스피커</b><span class="val">여섯</span></li><li><b class="sub dot">화면</b><span class="val">35.9cm</span></li><svg aria-hidden="true"><path/><path/><path/><path/></svg></ul>
+    <canvas id="stage" role="img" aria-label="3D laptop closing, flipping over and coming apart into bottom case, logic board, fan, speakers, battery and display"></canvas>
+    <ul id="tags"><li><b class="sub dot">Chip</b><span class="val">M6</span></li><li><b class="sub dot">Battery, up to</b><span class="val">24 hours</span></li><li><b class="sub dot">Speakers</b><span class="val">Six</span></li><li><b class="sub dot">Display</b><span class="val">35.9cm</span></li><svg aria-hidden="true"><path/><path/><path/><path/></svg></ul>
   </div></div>
 </section>
 
 <section class="sec" id="specs">
   <div class="g">
     <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mw:4"><span>Tech</span><span>Specs</span></h2>
-    <img class="front" src="models/m-parts.webp" alt="층층이 나눈 노트북, 3D 렌더링" loading="lazy" style="--r:4;--c:1;--h:5;--w:5;--mr:3;--mc:1;--mh:5;--mw:4;padding:0 16px">
-    <dl id="table" style="--r:4;--c:6;--h:5;--w:4;--mr:8;--mc:1;--mw:4;--mh:6"><div><dt>크기</dt><dd>31.26 × 22.12 × 1.55cm</dd></div><div><dt>메모리</dt><dd>16GB부터</dd></div><div><dt>저장 장치</dt><dd>1TB부터</dd></div><div><dt>연결</dt><dd>Thunderbolt 4 세 개, HDMI, SDXC</dd></div><div><dt>무선</dt><dd>Wi-Fi 7, Bluetooth 6</dd></div><div><dt>소리</dt><dd>스피커 여섯</dd></div><div><dt>마감</dt><dd>스페이스 블랙, 실버</dd></div></dl>
-    <p class="note" style="--r:9;--c:6;--w:4;--mr:14;--mc:1;--mw:4">MacBook Pro 14 M6 기준. Apple과 관계없는 연습 작업입니다.</p>
-    <div class="pic" data-plan="front" role="img" aria-label="앞에서 본 노트북 도면" style="--r:10;--c:1;--h:4;--w:4;--mr:15;--mc:1;--mw:4;--mh:4"></div>
-    <div class="pic" data-plan="side" role="img" aria-label="옆에서 본 노트북 도면. 덮개가 열리는 각도" style="--r:10;--c:6;--h:4;--w:4;--mr:19;--mc:1;--mw:4;--mh:4"></div>
+    <img class="front" src="models/m-parts.webp" alt="Laptop taken apart layer by layer, 3D render" loading="lazy" style="--r:4;--c:1;--h:5;--w:5;--mr:3;--mc:1;--mh:5;--mw:4;padding:0 16px">
+    <dl id="table" style="--r:4;--c:6;--h:5;--w:4;--mr:8;--mc:1;--mw:4;--mh:6"><div><dt>Size</dt><dd>31.26 × 22.12 × 1.55cm</dd></div><div><dt>Memory</dt><dd>From 16GB</dd></div><div><dt>Storage</dt><dd>From 1TB</dd></div><div><dt>Ports</dt><dd>Three Thunderbolt 4, HDMI, SDXC</dd></div><div><dt>Wireless</dt><dd>Wi-Fi 7, Bluetooth 6</dd></div><div><dt>Audio</dt><dd>Six speakers</dd></div><div><dt>Finish</dt><dd>Space Black, Silver</dd></div></dl>
+    <p class="note" style="--r:9;--c:6;--w:4;--mr:14;--mc:1;--mw:4">Based on MacBook Pro 14 with M6. A practice project, not affiliated with Apple.</p>
+    <div class="pic" data-plan="front" role="img" aria-label="Front drawing of the laptop" style="--r:10;--c:1;--h:4;--w:4;--mr:15;--mc:1;--mw:4;--mh:4"></div>
+    <div class="pic" data-plan="side" role="img" aria-label="Side drawing of the laptop with the lid opening angle" style="--r:10;--c:6;--h:4;--w:4;--mr:19;--mc:1;--mw:4;--mh:4"></div>
   </div>
 </section>
 
 <section class="sec" id="contact">
   <div class="g">
     <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mw:4"><span>Say</span><span>Hello</span></h2>
-    <img class="front" src="models/m-back.webp" alt="뒤에서 본 노트북, 3D 렌더링" loading="lazy" style="--r:2;--c:3;--h:5;--w:7;--mr:2;--mc:1;--mh:4;--mw:4">
+    <img class="front" src="models/m-back.webp" alt="Laptop from behind, 3D render" loading="lazy" style="--r:2;--c:3;--h:5;--w:7;--mr:2;--mc:1;--mh:4;--mw:4">
     <a id="mail" href="mailto:pumpum548999@naver.com" style="--r:7;--c:1;--w:9;--mr:6;--mw:4">pumpum548999@naver.com</a>
-    <a class="note link" href="#hero" style="--r:8;--c:1;--w:2;--mr:7;padding-top:16px">맨 위로</a>
+    <a class="note link" href="#hero" style="--r:8;--c:1;--w:2;--mr:7;padding-top:16px">Back to top</a>
   </div>
 </section>
 </main>
 
-<div id="tip" role="status"><div><button type="button" id="tip-go"><i aria-hidden="true">ㅎ</i><span><b>키패드를 눌러 보세요</b><small>게시판이 열려요</small></span></button><button type="button" id="tip-x" aria-label="알림 닫기">×</button></div></div>
+<div id="tip" role="status"><div><button type="button" id="tip-go"><i aria-hidden="true">ㅎ</i><span><b>Press the keys</b><small>A board will open</small></span></button><button type="button" id="tip-x" aria-label="Close notice">×</button></div></div>
 
 <article id="view" class="sec" tabindex="-1" aria-labelledby="v-name" hidden>
   <div class="g">
-    <button type="button" id="v-close" class="note" style="--r:1;--c:1;--w:2;padding:0 16px;align-self:center;justify-self:start;min-height:48px"><span class="dot">목록으로</span></button>
-    <div id="v-bar" style="--r:1;--c:8;--w:2;--mc:3"><button class="round" id="v-prev" type="button" aria-label="앞 단어"><svg viewBox="0 0 18 18"><path d="M16 9H3M8 3.500L2.500 9 8 14.500"/></svg></button><button class="round" id="v-fwd" type="button" aria-label="다음 단어"><svg viewBox="0 0 18 18"><path d="M2 9h13M10 3.500L15.500 9 10 14.500"/></svg></button></div>
+    <button type="button" id="v-close" class="note" style="--r:1;--c:1;--w:2;padding:0 16px;align-self:center;justify-self:start;min-height:48px"><span class="dot">Back to list</span></button>
+    <div id="v-bar" style="--r:1;--c:8;--w:2;--mc:3"><button class="round" id="v-prev" type="button" aria-label="Previous word"><svg viewBox="0 0 18 18"><path d="M16 9H3M8 3.500L2.500 9 8 14.500"/></svg></button><button class="round" id="v-fwd" type="button" aria-label="Next word"><svg viewBox="0 0 18 18"><path d="M2 9h13M10 3.500L15.500 9 10 14.500"/></svg></button></div>
     <div id="v-board" style="--r:2;--c:1;--w:9;--h:5;--mw:4;--mh:6"><canvas id="b-view" role="img"></canvas><canvas id="b-live" aria-hidden="true" hidden></canvas></div>
     <h2 id="v-name" class="xl" lang="en" style="--r:8;--c:1;--w:9;--h:3;--mh:2;--mr:9;--mw:4"></h2>
     <p id="v-text" class="note b" style="--r:14;--c:1;--w:4;--h:1;--mr:14;--mc:1;--mw:4;--mh:1"></p>
@@ -225,13 +224,13 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
    live   켜면 그림 대신 해체되는 3D 가 나온다
    images 상세 화면 아래에 이어 붙일 그림 */
 const WORDS = [
-  {word:'design', move:'build', line:'두께 1.55cm', photo:'models/w1.webp', still:'models/m-parts.webp', box:[0, 0, 6.2, 5], spot:'51 61 72 53 63 74', phone:'00 10 20 11 21 31', images:[]},
-  {word:'keys', move:'roll', line:'백라이트 Magic Keyboard', photo:'models/w2.webp', still:'models/m-macro.webp', box:[1.4, 0, 6.2, 5], spot:'01 12 72 83', phone:'00 10 21 31', images:[]},
-  {word:'motion', move:'slide', line:'최대 120Hz ProMotion', photo:'models/w3.webp', still:'models/m-stack.webp', box:[2.6, 0, 6.4, 5], spot:'00 10 11 21 03 13', phone:'00 10 20 11 21 31', images:[]},
-  {word:'inside', move:'light', line:'칩, 팬, 배터리, 스피커', photo:'models/w4.webp', still:'models/m-parts.webp', live:true, box:[2.8, 0, 6.2, 5], spot:'00 10 01 11 02 12', phone:'00 10 20 11 21 31', images:[]},
-  {word:'power', move:'light', line:'동영상 스트리밍 최대 24시간', photo:'models/w5.webp', still:'models/m-back.webp', box:[1.8, 0, 7.2, 5], spot:'00 11 02 13 04', phone:'00 10 11 21 31', images:[]},
+  {word:'design', move:'build', line:'1.55cm thin', photo:'models/w1.webp', still:'models/m-parts.webp', box:[0, 0, 6.2, 5], spot:'51 61 72 53 63 74', phone:'00 10 20 11 21 31', images:[]},
+  {word:'keys', move:'roll', line:'Backlit Magic Keyboard', photo:'models/w2.webp', still:'models/m-macro.webp', box:[1.4, 0, 6.2, 5], spot:'01 12 72 83', phone:'00 10 21 31', images:[]},
+  {word:'motion', move:'slide', line:'ProMotion up to 120Hz', photo:'models/w3.webp', still:'models/m-stack.webp', box:[2.6, 0, 6.4, 5], spot:'00 10 11 21 03 13', phone:'00 10 20 11 21 31', images:[]},
+  {word:'inside', move:'light', line:'Chip, fan, battery, speakers', photo:'models/w4.webp', still:'models/m-parts.webp', live:true, box:[2.8, 0, 6.2, 5], spot:'00 10 01 11 02 12', phone:'00 10 20 11 21 31', images:[]},
+  {word:'power', move:'light', line:'Up to 24 hours of video streaming', photo:'models/w5.webp', still:'models/m-back.webp', box:[1.8, 0, 7.2, 5], spot:'00 11 02 13 04', phone:'00 10 11 21 31', images:[]},
 ];
-const MOVES = {build:'모이기', roll:'구르기', slide:'밀기', light:'켜기'};
+const MOVES = {build:'Build', roll:'Roll', slide:'Slide', light:'Light'};
 /* ─────────────────────────────── */
 
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement;
@@ -338,14 +337,14 @@ function compose(B) {                         // 낱자 목록을 글로
 const SHIFT = {1:'!', 2:'@', 3:'#', 4:'$', 5:'%', 6:'^', 7:'&', 8:'*', 9:'(', 0:')', '-':'_', '=':'+', '[':'{', ']':'}', '\\':'|', ';':':', "'":'"', ',':'<', '.':'>', '/':'?', '₩':'~'};
 let buf = [], han = true, shift = false, posts = []; try { posts = JSON.parse(localStorage.letterPosts || '[]').filter(v => typeof v === 'string').slice(0, 20); } catch {}
 const memo = $('#memo'), paper = $('#paper'), list = () => { $('#posts').replaceChildren(...posts.map(t => Object.assign(document.createElement('li'), {textContent:t}))); }, write = () => { $('#typed').textContent = compose(buf); paper.scrollTop = paper.scrollHeight; }; list();
-const unfold = () => { if (memo.hidden) { memo.hidden = false; tip(); } }, lang = () => { han = !han; $('#lang').textContent = han ? '한글' : '영어'; };
+const unfold = () => { if (memo.hidden) { memo.hidden = false; tip(); } }, lang = () => { han = !han; $('#lang').textContent = han ? 'KO' : 'EN'; };
 const post = () => { const t = compose(buf).trim(); if (!t) return; posts = [t, ...posts].slice(0, 20); buf = []; write(); list(); try { localStorage.letterPosts = JSON.stringify(posts); } catch {} };
 function strike(id, sh) {                     // 자판 하나를 친다
   unfold(); const k = window.__stage?.KEYS.find(k => k.id === id); if (!k) return;
   if (id === 'Backspace') buf.pop(); else if (id === 'Enter') buf.push('\n'); else if (id === 'Space') buf.push(' '); else if (id === 'CapsLock') lang(); else if (k.a.length === 1 && !id.startsWith('Arrow') && buf.length < 400) buf.push(/^Key/.test(id) ? han ? sh && TENSE[k.k] || k.k : sh ? k.a : k.a.toLowerCase() : sh && SHIFT[k.a] || k.a); write();
 }
 $('#lang').onclick = lang; $('#post').onclick = post;
-// Every Key 에 닿으면 알림이 미끄러져 들어온다. 글쇠를 누르거나 닫거나 지나가면 사라진다
+// Every Key 에 닿으면 화면 가운데에 알림이 떠오른다. 글쇠를 누르거나 닫거나 지나가면 사라진다
 let near = false, hushed = false; const tip = () => $('#tip').classList.toggle('on', near && !hushed && memo.hidden && !!window.__stage && view.hidden);
 new IntersectionObserver(l => { near = l.at(-1).intersectionRatio >= .5; if (!near) hushed = false; tip(); }, {threshold:[0, .5]}).observe($('#kbox'));
 $('#tip-x').onclick = () => { hushed = true; tip(); }; $('#tip-go').onclick = () => { unfold(); $('#kb').focus({preventScroll:true}); }; addEventListener('hashchange', () => setTimeout(tip)); addEventListener('stage', () => tip());
@@ -359,20 +358,20 @@ $('#tip-x').onclick = () => { hushed = true; tip(); }; $('#tip-go').onclick = ()
   } }
 
 /* ── 움직임 멈추기 ── */
-const label = () => $('#play').textContent = playing ? '움직임 멈추기' : '움직임 켜기'; label(); $('#play').onclick = () => { playing = !playing; label(); };
+const label = () => $('#play').textContent = playing ? 'Pause motion' : 'Play motion'; label(); $('#play').onclick = () => { playing = !playing; label(); };
 
 /* ── 단어 상세: 주소 #work-1 부터 ── */
 const view = $('#view'), main = $('#main');
 function show(n) {
   const w = WORDS[n]; if (opened < 0) back = scrollY; opened = n; view.hidden = false; main.inert = true; document.body.style.overflow = 'hidden';
   $('#v-name').textContent = w.word; $('#v-text').innerHTML = `<b class="sub dot">${esc(w.line)}</b>`; $('#b-view').setAttribute('aria-label', `${w.word}, ${w.line}`); const im = $('#v-crop img'); im.src = w.still;
-  $('#v-pics').innerHTML = w.images.map((s, i) => `<img src="${s}" alt="${esc(w.word)} 그림 ${i + 1}" loading="lazy">`).join(''); $('#v-pics').style.marginTop = w.images.length ? 'var(--u)' : 0;
-  const nx = mod(n + 1, WORDS.length); $('#v-next').href = '#work-' + (nx + 1); $('#v-next').setAttribute('aria-label', `다음 단어 ${WORDS[nx].word}`); $('#v-next span').innerHTML = `<span class="thin">Next</span> ${WORDS[nx].word}`;
-  $('#b-live').hidden = !w.live || !window.__stage; big.set({word:w.word, move:w.move, photo:w.live && window.__stage ? null : w.photo, box:w.box}); big.size(); view.scrollTop = 0; view.focus({preventScroll:true}); document.title = `${w.word}, MacBook Pro, 움직이는 레터`;
+  $('#v-pics').innerHTML = w.images.map((s, i) => `<img src="${s}" alt="${esc(w.word)} picture ${i + 1}" loading="lazy">`).join(''); $('#v-pics').style.marginTop = w.images.length ? 'var(--u)' : 0;
+  const nx = mod(n + 1, WORDS.length); $('#v-next').href = '#work-' + (nx + 1); $('#v-next').setAttribute('aria-label', `Next word ${WORDS[nx].word}`); $('#v-next span').innerHTML = `<span class="thin">Next</span> ${WORDS[nx].word}`;
+  $('#b-live').hidden = !w.live || !window.__stage; big.set({word:w.word, move:w.move, photo:w.live && window.__stage ? null : w.photo, box:w.box}); big.size(); view.scrollTop = 0; view.focus({preventScroll:true}); document.title = `${w.word}, MacBook Pro, Moving Letters`;
 }
 function route() {
   const m = /^#work-(\d+)$/.exec(location.hash), n = m ? m[1] - 1 : -1; if (WORDS[n]) return show(n); if (opened < 0) return;
-  const was = opened; opened = -1; view.hidden = true; main.inert = false; document.body.style.overflow = ''; document.title = 'MacBook Pro, 움직이는 레터'; if (location.hash === '#work') scrollTo({top:back || $('#work').offsetTop, behavior:'instant'}); $$('.row')[was].focus({preventScroll:true});
+  const was = opened; opened = -1; view.hidden = true; main.inert = false; document.body.style.overflow = ''; document.title = 'MacBook Pro, Moving Letters'; if (location.hash === '#work') scrollTo({top:back || $('#work').offsetTop, behavior:'instant'}); $$('.row')[was].focus({preventScroll:true});
 }
 const to = n => location.hash = 'work-' + (mod(n, WORDS.length) + 1); $('#v-prev').onclick = () => to(opened - 1); $('#v-fwd').onclick = () => to(opened + 1); const shut = () => location.hash = 'work'; $('#v-close').onclick = shut;
 addEventListener('hashchange', route); addEventListener('keydown', e => { if (opened < 0) return; if (e.key === 'Escape') shut(); if (e.key === 'ArrowLeft') to(opened - 1); if (e.key === 'ArrowRight') to(opened + 1); });
@@ -390,7 +389,7 @@ window.__letter = {boards, DRAW, WORDS, weight, get playing() { return playing; 
 try { window.__stage = window.STAGE(await import('three')); dispatchEvent(new Event('stage')); if (/^#work-\d+$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange')); }
 catch (e) {
   console.warn(e); const put = (q, n, alt) => { const i = new Image(); i.src = `models/${n}.webp`; i.alt = alt; document.querySelector(q).replaceWith(i); return i; };
-  put('#lap canvas', 'm-stack', '열린 노트북과 덮인 노트북, 3D 렌더링'); put('#kb', 'w2', '위에서 본 자판, 3D 렌더링'); put('#stage', 'm-parts', '부품으로 나뉜 노트북, 3D 렌더링').style.cssText = 'position:absolute;inset:0'; document.querySelector('#open').style.height = '100vh'; document.querySelector('#tags').hidden = true;
+  put('#lap canvas', 'm-stack', 'Open laptop and closed laptop, 3D render'); put('#kb', 'w2', 'Keyboard from above, 3D render'); put('#stage', 'm-parts', 'Laptop in parts, 3D render').style.cssText = 'position:absolute;inset:0'; document.querySelector('#open').style.height = '100vh'; document.querySelector('#tags').hidden = true;
 }
 </script>
 </body>
