@@ -54,7 +54,7 @@ window.LAPTOP = T => {
   const key = k => slab(k.w, k.d, -.14, -.015, .2, {bt:.035, x:k.x, z:k.z, n:5}).geo();
   { const g = new G(); for (const k of KEYS) slab(k.w, k.d, -.14, -.015, .2, {bt:.035, x:k.x, z:k.z, n:4, g}); add('keys', g, 'keys'); }
   // 트랙패드
-  add('pad', slab(13.07, 8.21, -.16, -.012, .365, {bt:.006, z:TZ}), 'pad'); add('pad', slab(12.4, 7.5, -.22, -.16, .2, {z:TZ}), 'dark'); for (const x of [-5, -1.7, 1.7, 5]) add('pad', slab(2.5, 1.3, -.25, -.22, .15, {x, z:TZ - 2}), 'steel');
+  add('pad', slab(13.14, 8.28, -.16, -.012, .4, {bt:.006, z:TZ}), 'pad'); add('pad', slab(12.4, 7.5, -.22, -.16, .2, {z:TZ}), 'dark'); for (const x of [-5, -1.7, 1.7, 5]) add('pad', slab(2.5, 1.3, -.25, -.22, .15, {x, z:TZ - 2}), 'steel');
   add('pad', slab(1.5, 7, -.26, -.24, .1, {z:TZ - 3}), 'kapton');
 
   /* 덮개: 닫힌 모습으로 만든다. 화면은 아래(-y)를 보고, 글의 위쪽이 앞(+z) */

@@ -70,7 +70,8 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
 
 /* 자판과 게시판 */
 #kbox canvas{position:absolute;left:calc(var(--u)*-.9);top:calc(var(--u)*-.4);width:calc(100% + var(--u)*1.2);height:calc(100% + var(--u)*.8);cursor:pointer;touch-action:manipulation;outline-offset:-16px}#kb:focus:not(:focus-visible),#about:has(#memo:not([hidden])) #kb{outline:0}
-#hint{align-self:end}#memo{display:flex;flex-direction:column;background:var(--paper);border-block:2px solid var(--ink);animation:unfold .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}#memo[hidden]{display:none}
+#tip{position:fixed;z-index:30;top:24px;right:24px;pointer-events:none}#tip>div{display:flex;align-items:center;width:344px;max-width:calc(100vw - 32px);background:var(--paper);border:2px solid var(--ink);border-radius:24px;box-shadow:0 16px 40px rgb(12 12 11/.18);opacity:0;visibility:hidden;transform:translateX(calc(100% + 32px));transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .4s,visibility 0s .7s}#tip.on>div{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}#tip-go{flex:1;display:flex;align-items:center;gap:16px;padding:16px 0 16px 16px;text-align:left;border-radius:24px 0 0 24px}#tip-go i{flex:none;width:48px;height:48px;border-radius:12px;background:var(--lime);display:grid;place-items:center;font:900 22px/1 Pretendard}#tip.on #tip-go i{animation:tap 1.8s .9s ease-in-out 3}@keyframes tap{0%,40%,100%{transform:none}20%{transform:translateY(4px) scale(.92)}}#tip b{display:block;font-size:17px;font-weight:800;line-height:24px}#tip small{display:block;font-size:14px;font-weight:400;line-height:24px}#tip-x{width:48px;height:48px;margin-right:8px;font-size:22px;font-weight:300;border-radius:50%}#tip-x:hover{background:var(--line)}@media(max-width:860px){#tip{top:auto;bottom:24px;left:16px;right:16px}#tip>div{width:100%;transform:translateY(calc(100% + 40px))}}@media(prefers-reduced-motion:reduce){#tip>div{transition:none}#tip.on #tip-go i{animation:none}}
+#memo{display:flex;flex-direction:column;background:var(--paper);border-block:2px solid var(--ink);animation:unfold .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}#memo[hidden]{display:none}
 @keyframes unfold{from{clip-path:inset(0 100% 0 0);transform:translateX(calc(var(--u)*-.5))}to{clip-path:inset(0 -8px 0 0);transform:none}}
 #paper{flex:1;padding:16px;overflow-y:auto;outline:0;font-weight:800;font-size:calc(var(--u)*.3);line-height:1.25;letter-spacing:-.04em;white-space:pre-wrap;word-break:break-all;cursor:text}
 #caret{display:inline-block;width:3px;height:1.05em;vertical-align:-.16em;margin-left:2px;background:var(--ink);animation:blink 1.1s steps(1) infinite}#memo.on #caret{background:#7fb000}@keyframes blink{50%{opacity:0}}
@@ -159,7 +160,6 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
     <h2 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>Every</span><span>Key</span></h2>
     <div id="kbox" class="front" style="--r:2;--c:1;--h:6;--w:6;--mr:2;--mc:1;--mh:4;--mw:4"><canvas id="kb" tabindex="0" role="application" aria-label="노트북 자판 3D. 누르면 옆에 게시판이 열리고 글자가 적힙니다. 이 컴퓨터의 자판으로도 칠 수 있습니다"></canvas></div>
     <i class="stop" data-x=".3" data-y=".3" style="--r:2;--c:9;--mr:1;--mc:4"></i>
-    <p id="hint" class="note" style="--r:7;--c:7;--w:3;--mr:6;--mc:1;--mw:4"><b class="sub dot">키보드를 눌러 보세요</b></p>
     <div id="memo" class="front" style="--r:3;--c:7;--h:5;--w:3;--mr:6;--mc:1;--mh:5;--mw:4" hidden>
       <div id="paper" tabindex="0" role="textbox" aria-multiline="true" aria-label="게시판에 쓸 글"><span id="typed"></span><i id="caret"></i></div>
       <div id="tools"><button type="button" id="lang" aria-label="한글과 영어 바꾸기">한글</button><button type="button" id="post">올리기</button></div>
@@ -197,6 +197,8 @@ nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a
   </div>
 </section>
 </main>
+
+<div id="tip" role="status"><div><button type="button" id="tip-go"><i aria-hidden="true">ㅎ</i><span><b>키패드를 눌러 보세요</b><small>게시판이 열려요</small></span></button><button type="button" id="tip-x" aria-label="알림 닫기">×</button></div></div>
 
 <article id="view" class="sec" tabindex="-1" aria-labelledby="v-name" hidden>
   <div class="g">
@@ -336,13 +338,17 @@ function compose(B) {                         // 낱자 목록을 글로
 const SHIFT = {1:'!', 2:'@', 3:'#', 4:'$', 5:'%', 6:'^', 7:'&', 8:'*', 9:'(', 0:')', '-':'_', '=':'+', '[':'{', ']':'}', '\\':'|', ';':':', "'":'"', ',':'<', '.':'>', '/':'?', '₩':'~'};
 let buf = [], han = true, shift = false, posts = []; try { posts = JSON.parse(localStorage.letterPosts || '[]').filter(v => typeof v === 'string').slice(0, 20); } catch {}
 const memo = $('#memo'), paper = $('#paper'), list = () => { $('#posts').replaceChildren(...posts.map(t => Object.assign(document.createElement('li'), {textContent:t}))); }, write = () => { $('#typed').textContent = compose(buf); paper.scrollTop = paper.scrollHeight; }; list();
-const unfold = () => { if (memo.hidden) { memo.hidden = false; $('#hint').hidden = true; } }, lang = () => { han = !han; $('#lang').textContent = han ? '한글' : '영어'; };
+const unfold = () => { if (memo.hidden) { memo.hidden = false; tip(); } }, lang = () => { han = !han; $('#lang').textContent = han ? '한글' : '영어'; };
 const post = () => { const t = compose(buf).trim(); if (!t) return; posts = [t, ...posts].slice(0, 20); buf = []; write(); list(); try { localStorage.letterPosts = JSON.stringify(posts); } catch {} };
 function strike(id, sh) {                     // 자판 하나를 친다
   unfold(); const k = window.__stage?.KEYS.find(k => k.id === id); if (!k) return;
   if (id === 'Backspace') buf.pop(); else if (id === 'Enter') buf.push('\n'); else if (id === 'Space') buf.push(' '); else if (id === 'CapsLock') lang(); else if (k.a.length === 1 && !id.startsWith('Arrow') && buf.length < 400) buf.push(/^Key/.test(id) ? han ? sh && TENSE[k.k] || k.k : sh ? k.a : k.a.toLowerCase() : sh && SHIFT[k.a] || k.a); write();
 }
 $('#lang').onclick = lang; $('#post').onclick = post;
+// Every Key 에 닿으면 알림이 미끄러져 들어온다. 글쇠를 누르거나 닫거나 지나가면 사라진다
+let near = false, hushed = false; const tip = () => $('#tip').classList.toggle('on', near && !hushed && memo.hidden && !!window.__stage && view.hidden);
+new IntersectionObserver(l => { near = l.at(-1).intersectionRatio >= .5; if (!near) hushed = false; tip(); }, {threshold:[0, .5]}).observe($('#kbox'));
+$('#tip-x').onclick = () => { hushed = true; tip(); }; $('#tip-go').onclick = () => { unfold(); $('#kb').focus({preventScroll:true}); }; addEventListener('hashchange', () => setTimeout(tip)); addEventListener('stage', () => tip());
 { const kb = $('#kb'), held = new Map();
   kb.onpointerdown = e => { const id = window.__stage?.at(e); if (!id) return; if (id.startsWith('Shift')) { shift = !shift; __stage.press('ShiftLeft', shift); __stage.press('ShiftRight', shift); unfold(); return; } held.set(e.pointerId, id); __stage.press(id); strike(id, shift); if (shift) { shift = false; __stage.press('ShiftLeft', false); __stage.press('ShiftRight', false); } };
   addEventListener('pointerup', e => { const id = held.get(e.pointerId); if (id) { __stage.press(id, false); held.delete(e.pointerId); } }); addEventListener('pointercancel', e => { const id = held.get(e.pointerId); if (id) { __stage.press(id, false); held.delete(e.pointerId); } });
@@ -381,10 +387,10 @@ window.__letter = {boards, DRAW, WORDS, weight, get playing() { return playing; 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script type="module">
 /* 3D 를 못 쓰는 곳에서는 미리 그려 둔 그림이 대신 나온다 */
-try { window.__stage = window.STAGE(await import('three')); if (/^#work-\d+$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange')); }
+try { window.__stage = window.STAGE(await import('three')); dispatchEvent(new Event('stage')); if (/^#work-\d+$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange')); }
 catch (e) {
   console.warn(e); const put = (q, n, alt) => { const i = new Image(); i.src = `models/${n}.webp`; i.alt = alt; document.querySelector(q).replaceWith(i); return i; };
-  put('#lap canvas', 'm-stack', '열린 노트북과 덮인 노트북, 3D 렌더링'); put('#kb', 'w2', '위에서 본 자판, 3D 렌더링'); put('#stage', 'm-parts', '부품으로 나뉜 노트북, 3D 렌더링').style.cssText = 'position:absolute;inset:0'; document.querySelector('#open').style.height = '100vh'; document.querySelector('#hint').hidden = true; document.querySelector('#tags').hidden = true;
+  put('#lap canvas', 'm-stack', '열린 노트북과 덮인 노트북, 3D 렌더링'); put('#kb', 'w2', '위에서 본 자판, 3D 렌더링'); put('#stage', 'm-parts', '부품으로 나뉜 노트북, 3D 렌더링').style.cssText = 'position:absolute;inset:0'; document.querySelector('#open').style.height = '100vh'; document.querySelector('#tags').hidden = true;
 }
 </script>
 </body>
