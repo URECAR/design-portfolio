@@ -7,7 +7,7 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ── 하루의 빛 ──
    서울(북위 37.5도)의 춘분·추분. 해는 6시 32분에 동쪽(+x)에서 떠 12시 32분에 남쪽(-y)으로 가장 높고 18시 32분에 서쪽으로 진다. 밤에는 맞은편의 보름달이 비춘다 */
-const DAY = 180, NOON = 12 + 32 / 60, LAT = 37.5 * Math.PI / 180;   // DAY = 하루가 도는 데 걸리는 초
+const NOON = 12 + 32 / 60, LAT = 37.5 * Math.PI / 180;
 // 해의 높이(도)마다: 하늘빛의 세기, 지평선, 하늘 꼭대기, 바탕 종이, 노출
 const SKY = [
   [-16, [.050, .072, .135], [.030, .045, .090], [.008, .014, .040], [.085, .100, .155], 1.05],
@@ -17,7 +17,8 @@ const SKY = [
   [14, [.760, .760, .800], [.980, .860, .720], [.370, .540, .840], [.680, .655, .630], .58],
   [30, [.900, .910, .930], [.960, .950, .930], [.420, .600, .900], [.690, .710, .735], .54]];
 const L_ = {SUN:[0, 0, 1], SUNC:[1, 1, 1], AMB:[1, 1, 1], HOR:[1, 1, 1], ZEN:[1, 1, 1], TOP:[1, 1, 1], LAMPC:[0, 0, 0], MOOD:[.74, 0, 1]};   // MOOD = 노출, 불 켜진 창의 비율, 사람 그림자의 진하기
-let hour = reduce ? 14.5 : 9, flow = !reduce;
+const korea = () => (Date.now() / 36e5 + 9) % 24;   // 보는 사람이 어디 있든 한국의 지금 시각
+let hour = korea(), flow = true;   // flow = 지금 시각을 따라가는 중
 function daylight(h) {
   const a = (h - NOON) / 24 * TAU, d = [-Math.sin(a), -Math.sin(LAT) * Math.cos(a), Math.cos(LAT) * Math.cos(a)], el = Math.asin(d[2]) * 180 / Math.PI, up = Math.abs(el), day = d[2] > 0;
   let i = 0; while (i < SKY.length - 2 && el > SKY[i + 1][0]) i++; const A = SKY[i], B = SKY[i + 1], t = clamp((el - A[0]) / (B[0] - A[0])), m = k => A[k].map((v, j) => mix(v, B[k][j], t)); [L_.AMB, L_.HOR, L_.ZEN, L_.TOP] = [1, 2, 3, 4].map(m);
@@ -428,10 +429,10 @@ let gate = true; const guide = $('#guide'), enterBtn = $('#enter');
 const ask = v => { gate = v; guide.hidden = !v; for (const q of ['#panel', '#stage']) $(q).inert = v; if (!v) touched = Math.max(touched, 1); };
 const shut = () => { if (enterBtn.disabled) return; ask(false); $('#help').focus({preventScroll:true}); }; enterBtn.onclick = shut; $('#help').onclick = () => { ask(true); enterBtn.textContent = '돌아가기'; enterBtn.focus(); }; ask(true);
 
-/* ── 시각: 끌면 그 시각에 멈추고, 단추로 다시 흐른다 ── */
+/* ── 시각: 한국의 지금. 끌면 그 시각에 멈추고, 단추로 지금으로 돌아온다 ── */
 const dial = $('#hour'), clockText = $('#clock'); let told = -1;
 function tellHour() { const m = Math.floor(hour * 60 + 1e-6) % 1440; if (m === told) return; told = m; const t = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; clockText.textContent = t; dial.value = m; dial.setAttribute('aria-valuetext', t); }
-const run = v => { flow = v; touched = Math.max(touched, .5); $('#flow').setAttribute('aria-pressed', v); $('#flow').setAttribute('aria-label', v ? '시간 멈추기' : '시간 흐르게 하기'); };
+const run = v => { flow = v; if (v) hour = korea(); touched = Math.max(touched, .5); $('#flow').setAttribute('aria-pressed', v); $('#flow').setAttribute('aria-label', v ? '이 시각에 멈추기' : '한국 현재 시각으로 돌아가기'); };
 dial.oninput = () => { run(false); hour = dial.value / 60; touched = 2; tellHour(); }; $('#flow').onclick = () => run(!flow);
 
 /* ── 저절로 둘러보기: 전체 → 명소와 센 곳을 번갈아. 손을 대면 잠시 쉰다 ── */
@@ -447,7 +448,7 @@ let dressed; const load = k => loads[k] ||= Promise.all([script(`geo/${k}.js`), 
 
 /* ── 매 장 ── */
 function step(dt) {
-  if (flow && !calm && !swap) hour = mod(hour + dt * 24 / DAY, 24); tellHour();
+  if (flow) hour = korea(); tellHour();
   if (!calm) { clock += dt; walk += dt * (shot ? clamp(shot.dist * shot.fit / 64, 1, 3.6) : 1); } if (!swap) { grow = Math.min(1, grow + dt / 2.6); if (grow > .62) filled = Math.min(1, filled + dt / 2.6); }
   if (flight) { flight.t += flight.sec ? dt / flight.sec : 1; const f = flight, q = clamp(f.t), k = q * q * q * (q * (q * 6 - 15) + 10), hop = Math.sin(k * Math.PI) ** 2 * Math.min(26, f.high * .35); view = {at:f.a.at.map((v, i) => mix(v, f.b.at[i], k)), yaw:mix(f.a.yaw, f.b.yaw, k), pitch:mix(f.a.pitch, f.b.pitch, k), dist:Math.exp(mix(Math.log(f.a.dist), Math.log(f.b.dist), k)) + hop}; if (q >= 1) flight = null; }
   else if (auto && !calm && !drag && !reduce) { drift += ((touched > 0 ? 0 : .8) - drift) * Math.min(1, dt * 1.5); view.yaw += dt * drift; } touched -= dt;
