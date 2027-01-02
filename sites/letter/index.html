@@ -4,300 +4,389 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>움직이는 레터 포트폴리오</title>
-<meta name="claude:search" content="A black and white design portfolio about moving letters. Full screen black and white fashion photos of a woman are cut by a thin grid, drifting slowly, and heavy lowercase letters roll inside the cells like slot machine reels, half cut, switching between the heaviest and a thin weight. One wheel notch, swipe or click flips every cell to the next work. Kinetic typography, Swiss grid, motion portfolio website.">
+<title>MacBook Pro, 움직이는 레터</title>
+<meta name="claude:search" content="A full scrolling website about moving letters, laid out on a visible square grid with a lot of empty cells. Warm off-white paper, oversized headlines pairing black and thin weights, large 3D renders of a floating laptop overlapping the type, 2D line drawings of the same laptop, very little text and a single lime dot that hops from section to section as you scroll. Five words, each with its own way of moving: assembling, rolling, sliding, splitting, switching. Visitors can type their own word. Swiss grid, kinetic typography.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
-:root{--paper:#f2f2f2;--ink:#0a0a0a;color-scheme:light}
+/* 모든 자리는 정사각 칸 하나(--u)의 배수이고, 칸은 8px 의 배수다. 넓은 화면은 9칸, 폰은 4칸.
+   굵기: 제목은 900 과 100 의 짝, 부제목 800, 내용 300.
+   간격은 8 의 배수만 쓴다: 글자와 칸 8, 문구와 선 16, 줄 높이 24, 구역 사이 한 칸 */
+:root{--pro:6.4;--clo:1;--u:calc(100vw/11);--x:var(--u);--n:9;--paper:#faf9f6;--line:#e2e1dc;--ink:#0c0c0b;--lime:#bde24f;color-scheme:light}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
-html{background:#d9d9d9;overscroll-behavior:none}
-html,body{height:100%;overflow:hidden}
-/* 굵기는 둘뿐: 900 과 300 */
-body{color:var(--ink);font:300 16px/1.4 Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all}
-b,dt{font-weight:900}
-a,button{color:inherit;font:inherit;background:none;border:0;text-decoration:none;text-align:left;cursor:pointer}
-a:hover,button:hover{font-weight:900}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pinch-zoom}
+html{background:var(--paper);scroll-behavior:smooth}
+body{color:var(--ink);font:300 16px/1.5 Pretendard,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:hidden}
+a,button,input{color:inherit;font:inherit;background:none;border:0;border-radius:0;text-decoration:none;text-align:left}
+a,button{cursor:pointer}
+img,canvas{display:block;width:100%;height:100%}img{object-fit:contain}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sec{position:relative;padding:0 0 var(--u) var(--x);background:linear-gradient(90deg,var(--line) 1px,transparent 1px) var(--x) 0/var(--u) var(--u),linear-gradient(var(--line) 1px,transparent 1px) 0 0/var(--u) var(--u)}
+.g{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--u));grid-auto-rows:var(--u)}
+.g>*{grid-area:var(--r)/var(--c)/span var(--h,1)/span var(--w,1)}
+.b{background:var(--paper);margin:1px 0 0 1px}                  /* 격자를 지우고 비워 둔 자리 */
+h1,h2,.big{font-weight:900;font-size:calc(var(--u)*.74);line-height:.94;letter-spacing:-.055em}
+h1,h2{padding:16px 16px 0}
+h1 span,h2 span{display:block}h1 span+span,h2 span+span,.thin{font-weight:100}.sub{display:block;font-weight:800;font-size:clamp(17px,calc(var(--u)*.157),20px);letter-spacing:-.03em}h2 span+span{margin-left:8px}
+.note,.sec small,nav{font:300 clamp(15px,calc(var(--u)*.125),16px)/24px Pretendard,"Noto Sans KR",sans-serif;font-style:normal}
+.note{padding:16px 16px 0}
+.dot::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--lime);margin-right:.6em}
+.round{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;flex:none}
+.round svg,.go svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none}
+.round:hover,.round:focus-visible{background:var(--lime)}.round:disabled{opacity:.3;background:none;cursor:default}
+#ball{position:absolute;z-index:4;left:0;top:0;width:calc(var(--u)*.2);height:calc(var(--u)*.2);margin:calc(var(--u)*-.1);border-radius:50%;background:var(--lime);mix-blend-mode:multiply;pointer-events:none;will-change:transform}
+.stop{position:relative;width:0;height:0;place-self:center;pointer-events:none}
 
-/* 글은 격자 칸에 맞춰 놓는다. --cw --ch 는 칸 크기 */
-.at{position:fixed;z-index:2;padding:0 calc(var(--cw)*.1)}
-#bar{position:fixed;z-index:3;inset:0 0 auto;height:var(--ch);display:grid;grid-template-columns:repeat(var(--c),1fr);align-items:center;pointer-events:none}
-#bar>*{grid-row:1;pointer-events:auto;margin-left:calc(var(--cw)*.1);min-height:44px;display:flex;align-items:center;justify-self:start}
-#bar a:nth-child(1){grid-column:1}#bar a:nth-child(2){grid-column:2}#bar a:nth-child(3){grid-column:3}
-#bar .logo{line-height:1.2}
-#bar a[aria-current]{font-weight:900}
-#play{grid-column:-2;justify-self:end!important;margin-right:calc(var(--cw)*.1);width:44px;justify-content:flex-end}
-#play i{width:12px;height:12px;background:var(--ink)}
-#play.off i{clip-path:polygon(0 0,100% 50%,0 100%)}
-#count{left:0;bottom:calc(var(--ch)*.18);line-height:1.1}
-#count b{display:block;font-size:30px;letter-spacing:-.03em}
-#mail{right:0;bottom:calc(var(--ch)*.18);width:calc(var(--cw)*1.5);padding-left:0;text-align:right}
-body.low #mail{display:none}
-#mail a{display:inline-block;min-height:28px;overflow-wrap:anywhere}
-#cap{width:calc(var(--cw)*2)}
-#cap b{display:block;font-size:1.12em}
-#cap button,#cap a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;margin-right:18px}
-main:not(.on) .swap{visibility:hidden}
-@media(max-width:900px){body{font-size:14px}#count b{font-size:24px}}
-@media(max-height:480px){body{font-size:13px;line-height:1.3}#cap button,#cap a{min-height:30px}#mail br,#mail a{display:none}}
-@media(max-aspect-ratio:1/1){body{font-size:16px}#cap{width:calc(var(--cw)*2)}#mail{width:calc(var(--cw)*2)}}
+/* 과감한 제목: 화면 폭을 거의 채우고 둘째 줄은 옆으로 어긋난다. 본문은 작게 두어 크기 차이를 낸다 */
+.front{position:relative;z-index:2}
+.xl{font-size:calc(var(--u)*1.96);line-height:.86;letter-spacing:-.065em;padding:8px 0 0 8px;white-space:nowrap;position:relative;z-index:0;pointer-events:none}
+.xl span+span{margin-left:calc(var(--u)*3.4)}
+.one span{display:inline}.one span+span{margin-left:.16em}
+#how .xl{font-size:calc(var(--u)*1.46)}
+#v-name{font-size:calc(var(--u)*2.84)}
 
-/* 작업 상세 */
-#view{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);padding:0 max(20px,2.4vw) 40px;outline:0}
-#view[hidden]{display:none}
-#view header{position:sticky;top:0;z-index:1;display:flex;gap:28px;padding:14px 0;background:var(--paper)}
-#view header button{min-height:44px;line-height:1}
-#v-close{margin-left:auto}
-#v-name{font-weight:900;font-size:clamp(44px,10vw,180px);line-height:1;letter-spacing:-.055em;margin:2vh 0 5vh -.04em;overflow-wrap:anywhere}
-#v-info{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 6vw;margin-bottom:6vh}
-#v-text{font-size:clamp(20px,2.1vw,32px);line-height:1.42;max-width:26em;white-space:pre-line}
-#v-link{display:inline-flex;min-height:44px;align-items:center;margin-top:18px;font-size:clamp(20px,2.1vw,32px);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-#v-link:not([href]){display:none}
-#v-dl div{display:flex;gap:16px;padding:9px 0;border-top:1px solid var(--ink)}
-#v-dl dt{width:5em;flex:none}
-#v-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:max(12px,1.6vw)}
-#v-pics>*{grid-column:span 2;width:100%;height:auto;display:block}
-#v-pics>.half{grid-column:span 1}
-#v-pics>.solo{width:50%;justify-self:center}
-#v-more{display:block;width:100%;margin-top:7vh;padding-top:20px;border-top:1px solid var(--ink);font-size:clamp(34px,6vw,104px);line-height:1.08;letter-spacing:-.045em}
-@media(max-width:640px){#v-info{grid-template-columns:minmax(0,1fr)}#v-pics>.solo{width:100%}}
+/* 머리 */
+#top{--r:1;align-items:start}
+#logo{display:flex;align-items:center;gap:8px;padding-left:16px;align-self:center;font-weight:900;letter-spacing:-.03em;min-height:48px}
+#logo i{width:32px;height:32px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font:900 19px/1 Pretendard;padding-bottom:2px}
+nav a{font-weight:800}nav{align-self:center;display:grid;padding-left:16px}nav a,nav button{min-height:24px}nav a:hover,#play:hover,.link:hover{text-decoration:underline;text-underline-offset:4px}
+#play{margin-right:16px;align-self:center;justify-self:end;min-height:44px;white-space:nowrap}
+#hero canvas{pointer-events:auto}
+#lap canvas,#lap img{position:absolute;inset:0;touch-action:pan-y;cursor:grab;outline-offset:-4px}#lap canvas:active{cursor:grabbing}#lap img{object-fit:contain}
+.pic{overflow:hidden;padding:16px;object-fit:contain!important}.pic svg{display:block;width:100%;height:100%}
+.down{align-self:end;justify-self:start;display:grid;gap:8px;padding:0 0 8px 16px}.down svg{width:48px;height:auto;fill:none;stroke:var(--ink);stroke-width:6}
+
+/* 단어 다섯 */
+#rows{--h:5;--w:9;display:flex;flex-direction:column;background:var(--paper);border-bottom:2px solid var(--ink)}
+.row{position:relative;flex:.75 0 0;display:grid;grid-template-columns:repeat(var(--n),var(--u));align-items:center;border-top:2px solid var(--ink);overflow:hidden;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1),background .2s}
+.row b{grid-area:1/1/2/5;align-self:start;font-weight:100;font-size:calc(var(--u)*.78);line-height:1;letter-spacing:-.05em;padding-left:16px;transform:translateY(16px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.row .ph{padding:8px;grid-area:1/4/2/9;height:calc(var(--u)*2);z-index:1;opacity:0;transition:opacity .25s}
+.go{grid-area:1/9/2/10;justify-self:end;margin-right:16px;width:32px;height:32px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.row.on b{font-weight:900}.row.on{flex-grow:2;background:var(--lime)}.row.on b{transform:translateY(8px)}.row.on .ph{opacity:1}.row.on .go{background:var(--ink);color:var(--lime)}
+.row:focus-visible{outline-offset:-5px}
+
+/* 써 보기 */
+#word{align-self:end;height:calc(100% - 1px);font-weight:900;font-size:calc(var(--u)*.74);letter-spacing:-.05em;border-bottom:2px solid var(--ink);outline:0;padding-left:16px;color:transparent;caret-color:transparent}#word::selection{color:transparent;background:none}#word::placeholder{color:#8b8a84;font-weight:100}#word:focus{border-bottom-color:var(--lime);box-shadow:0 4px 0 var(--ink)}
+#modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:center}
+#modes button{min-height:48px;padding:0 16px!important;border:1.5px solid var(--ink);border-radius:24px;background:var(--paper)}#modes button:hover{background:var(--line)}#modes button[aria-pressed=true]{font-weight:800;background:var(--lime)}
+
+/* 원리: 옆으로 넘긴다 */
+#track{position:relative;margin-left:calc(var(--x)*-1);padding-left:var(--x);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#track::-webkit-scrollbar{display:none}
+#line{position:relative;height:calc(var(--u)*6);width:calc(var(--u)*19 + var(--x))}
+#line::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*3);height:2px;margin-top:-1px;background:var(--ink)}
+#line li{position:absolute;list-style:none;left:calc(var(--i)*var(--u)*3);top:0;width:calc(var(--u)*3);height:calc(var(--u)*3);border-left:2px solid var(--ink);z-index:1}
+#line li:nth-child(even){top:calc(var(--u)*3)}
+#line li>div{background:var(--paper);margin:1px 1px 0;padding:16px}#line li:nth-child(even)>div{position:absolute;left:0;right:0;bottom:0}
+
+#line li u{position:absolute;left:-1px;top:100%;width:calc(var(--u)*.46);height:calc(var(--u)*.46);margin:calc(var(--u)*-.23);border:2px solid var(--ink);border-radius:50%;background:var(--paper);display:grid;place-items:center;text-decoration:none;font-weight:800;font-size:16px}
+#line li:nth-child(even) u{top:0;background:var(--lime);border-color:var(--lime)}
+#line li.shot{top:0;border:0;z-index:0}#line li.low{top:calc(var(--u)*3)}#line .shot img{position:static;object-fit:contain}
+#arrows{display:flex;gap:8px;justify-self:end;align-self:end;padding:0 16px 16px 0}
+
+/* 사양 */
+#table{display:flex;flex-direction:column;border-bottom:2px solid var(--ink);background:var(--paper)}
+#table div{flex:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 16px;border-top:1px solid var(--ink);line-height:24px}#table div:first-child{border-top-width:2px}#table dt{font-weight:800;white-space:nowrap}#table dd{text-align:right}
+.val{display:block;font-weight:100;font-size:calc(var(--u)*.62);line-height:1.1;letter-spacing:-.05em;padding-top:8px}
+
+/* 연락 */
+#contact{--paper:var(--lime);--line:#a9cd40;background-color:var(--lime)}
+#mail{align-self:end;font-weight:800;font-size:calc(var(--u)*.6);letter-spacing:-.04em;line-height:1.2;overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;padding:0 16px 16px}
+#contact small{padding:16px}
+
+/* 단어 상세 */
+#view{position:fixed;inset:0;z-index:9;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background-color:var(--paper);outline:0}#view[hidden]{display:none}
+#v-bar{display:flex;gap:8px;padding-right:16px;justify-content:flex-end;align-items:center}
+#v-board canvas{cursor:crosshair}
+#v-next{display:block;width:auto;overflow:hidden;background:var(--lime);border-block:2px solid var(--ink)}
+#v-next .big{display:block;transform:translateY(8px);padding-left:16px;font-size:calc(var(--u)*.82);white-space:nowrap}
+#v-pics{display:grid;gap:calc(var(--u)*.0) 0;width:calc(var(--u)*var(--n))}#v-pics img{height:auto}
+
+@media(min-width:861px){#specs .front{width:calc(var(--u)*4.5);margin-left:calc(var(--u)*-.5)}#specs .note{padding-top:24px}}
+@media(max-width:860px){
+  #lap{margin:0 -16px;left:0}.note{padding:8px 8px 0 16px}
+  #hero h1{font-size:calc(var(--u)*.91)}.xl#v-name{font-size:calc(var(--u)*1.2)}
+  :root{--n:4;--pro:2;--clo:0;--x:16px;--u:calc((100vw - 32px)/4)}
+  .g>*{grid-area:var(--mr,var(--r))/var(--mc,var(--c))/span var(--mh,var(--h,1))/span var(--mw,var(--w,1))}
+  h1,h2,#about h2,#how .xl,.xl{font-size:calc(var(--u)*1.12);line-height:.86;padding:0 0 0 8px}#word{font-size:calc(var(--u)*.84)}.one span{display:block}.xl span+span,.one span+span{margin-left:calc(var(--u)*.3)}
+  #v-name{font-size:calc(var(--u)*1.22)}
+  #rows{--mh:5}.row{grid-template-columns:repeat(4,var(--u))}.row b{grid-area:1/1/2/5;font-size:calc(var(--u)*.86)}.row .go{display:none}.row .ph{grid-area:1/3/2/5;height:calc(var(--u)*1.9)}#v-next .big{font-size:calc(var(--u)*.68);transform:translateY(calc(var(--u)*.12))}.row .go{grid-area:1/4/2/5}
+  #modes button{padding:0 12px!important}#modes{padding-left:8px!important}
+  
+  nav{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 0 0 16px}#mail{white-space:nowrap;font-size:calc(var(--u)*.26);letter-spacing:-.05em}nav a{min-height:48px;display:flex;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-hidden="true"></canvas>
+<main id="main">
+<i id="ball" aria-hidden="true"></i>
 
-<nav id="bar" aria-label="메뉴">
-  <a class="logo" href="#about"><span><b>Name</b><br>이름</span></a>
-  <a href="#work">Work</a><a href="#contact">Contact</a>
-  <button id="play" type="button" aria-label="움직임 멈춤"><i></i></button>
-</nav>
-<main class="on">
-  <h1 id="cap" class="at swap" style="font:inherit"></h1>
-  <p id="count" class="at swap"></p>
-  <p id="mail" class="at"><b>Contact</b><br><a href="mailto:name@example.com">name@example.com</a></p>
+<section class="sec" id="hero">
+  <header class="g">
+    <a id="logo" href="#hero" style="--r:1;--c:1;--w:2"><i>l</i>letter</a>
+    <nav aria-label="메뉴" style="--r:1;--c:7;--w:2;--mr:2;--mc:1;--mw:4"><a class="dot" href="#work">살펴보기</a><a class="dot" href="#play-word">써 보기</a><a class="dot" href="#about">자판</a><a class="dot" href="#specs">사양</a></nav>
+    <button id="play" class="note" type="button" style="--r:1;--c:9;--mc:3;--mw:2;padding:0">움직임 멈추기</button>
+  </header>
+  <div class="g">
+    <h1 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>MacBook</span><span style="margin-left:calc(var(--u)*var(--pro))">Pro</span></h1>
+    <div id="lap" class="front" style="--r:2;--c:1;--h:5;--w:8;--mr:2;--mc:1;--mh:5;--mw:4"><canvas tabindex="0" role="img" aria-label="공중에 뜬 노트북 3D 모형. 화면에서 글자가 움직입니다. 끌거나 화살표 키로 돌립니다"></canvas></div>
+    <i class="stop" data-x=".3" data-y=".3" style="--r:1;--c:8;--mr:1;--mc:4"></i>
+    <a class="down" href="#work" aria-label="내려 보기" style="--r:6;--c:1;--mr:7;--mc:1"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M54 5H21v46M5 36l16 18 16-18"/></svg></a>
+  </div>
+</section>
+
+<section class="sec" id="work">
+  <div class="g">
+    <h2 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>Look</span><span style="margin-left:calc(var(--u)*var(--clo))">Closer</span></h2>
+    <img class="front" src="models/m-stack.webp" alt="위아래로 겹쳐 뜬 노트북 두 대, 3D 렌더링" loading="lazy" style="--r:1;--c:5;--h:6;--w:5;--mr:2;--mc:1;--mh:5;--mw:4">
+    <i class="stop" data-x=".3" data-y=".5" style="--r:4;--c:2;--mr:6;--mc:1"></i>
+    <div id="rows" style="--r:7;--c:1;--mr:7;--mw:4"></div>
+  </div>
+</section>
+
+<section class="sec" id="play-word">
+  <div class="g">
+    <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mr:1;--mw:4"><span>Your</span><span>Turn</span></h2>
+    <input id="word" maxlength="8" value="macbook" placeholder="써 보세요" aria-label="움직일 단어" autocomplete="off" spellcheck="false" autocapitalize="off" style="--r:3;--c:1;--w:9;--mr:3;--mw:4;--mh:2">
+    <div id="modes" role="group" aria-label="움직임" style="--r:4;--c:1;--w:9;--mr:5;--mw:4;--mh:2;padding-left:16px"></div>
+    <canvas id="b-word" role="img" aria-label="적은 단어가 움직이는 모습" style="--r:3;--c:1;--w:9;--h:1;--mr:3;--mw:4;--mh:2;pointer-events:none;z-index:1"></canvas>
+    <i class="stop" data-x=".3" data-y=".3" style="--r:4;--c:9;--mr:6;--mc:4"></i>
+  </div>
+</section>
+
+<section class="sec" id="about">
+  <div class="g">
+    <h2 class="xl" lang="en" style="--r:1;--c:1;--h:4;--w:9;--mh:2;--mw:4"><span>Every</span><span>Key</span></h2>
+    <img class="front" src="models/m-macro.webp" alt="연두 빛이 지나가는 노트북 자판, 3D 렌더링" loading="lazy" style="--r:2;--c:1;--h:6;--w:6;--mr:2;--mh:4;--mw:4">
+    <div class="pic front" data-plan="deck" role="img" aria-label="위에서 본 자판 도면. l 자판만 연두색" style="--r:5;--c:6;--h:4;--w:4;--mr:6;--mc:1;--mw:4;--mh:4"></div>
+    <i class="stop" data-x=".3" data-y=".3" style="--r:3;--c:8;--mr:6;--mc:4"></i>
+    <p class="note" style="--r:8;--c:1;--w:4;--mr:10;--mw:4"><b class="sub dot">백라이트 Magic Keyboard</b></p>
+  </div>
+</section>
+
+<section class="sec" id="how" style="overflow:hidden">
+  <div class="g">
+    <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mr:1;--mw:4"><span>Inside</span><span>Out</span></h2>
+    <div id="arrows" style="--r:3;--c:8;--w:2;--mr:3;--mc:3"><button class="round" id="prev" type="button" aria-label="앞 단계"><svg viewBox="0 0 18 18"><path d="M16 9H3M8 3.500L2.500 9 8 14.500"/></svg></button><button class="round" id="next" type="button" aria-label="다음 단계"><svg viewBox="0 0 18 18"><path d="M2 9h13M10 3.500L15.500 9 10 14.500"/></svg></button></div>
+    <i class="stop" data-x=".47" data-y=".47" style="--r:3;--c:6;--mr:3;--mc:2"></i>
+  </div>
+  <div id="track" tabindex="0" role="region" aria-label="MacBook Pro 14 의 여섯 가지"><ol id="line">
+    <li class="note" style="--i:0;padding:0"><div><b class="sub dot">칩</b><span class="val">M6</span></div><u>1</u></li>
+    <li class="note" style="--i:1;padding:0"><div><b class="sub dot">화면</b><span class="val">35.9cm</span></div><u>2</u></li>
+    <li class="note" style="--i:2;padding:0"><div><b class="sub dot">주사율 최대</b><span class="val">120Hz</span></div><u>3</u></li>
+    <li class="note" style="--i:3;padding:0"><div><b class="sub dot">배터리 최대</b><span class="val">24시간</span></div><u>4</u></li>
+    <li class="note" style="--i:4;padding:0"><div><b class="sub dot">카메라</b><span class="val">12MP</span></div><u>5</u></li>
+    <li class="note" style="--i:5;padding:0"><div><b class="sub dot">무게</b><span class="val">1.55kg</span></div><u>6</u></li>
+<li class="pic shot low" aria-hidden="true" style="--i:0"><img src="models/w4.webp" alt="" loading="lazy"></li><li class="pic shot low" aria-hidden="true" style="--i:2"><img src="models/w3.webp" alt="" loading="lazy"></li><li class="pic shot low" aria-hidden="true" style="--i:4"><img src="models/w5.webp" alt="" loading="lazy"></li><li class="pic shot" aria-hidden="true" data-plan="front" style="--i:1"></li><li class="pic shot" aria-hidden="true" style="--i:3"><img src="models/m-stack.webp" alt="" loading="lazy"></li><li class="pic shot" aria-hidden="true" style="--i:5"><img src="models/w1.webp" alt="" loading="lazy"></li>
+  </ol></div>
+</section>
+
+<section class="sec" id="specs">
+  <div class="g">
+    <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mw:4"><span>Tech</span><span>Specs</span></h2>
+    <img class="front" src="models/m-parts.webp" alt="층층이 나눈 노트북, 3D 렌더링" loading="lazy" style="--r:4;--c:1;--h:5;--w:5;--mr:3;--mc:1;--mh:5;--mw:4;padding:0 16px">
+    <dl id="table" style="--r:4;--c:6;--h:5;--w:4;--mr:8;--mc:1;--mw:4;--mh:6"><div><dt>크기</dt><dd>31.26 × 22.12 × 1.55cm</dd></div><div><dt>메모리</dt><dd>16GB부터</dd></div><div><dt>저장 장치</dt><dd>1TB부터</dd></div><div><dt>연결</dt><dd>Thunderbolt 4 세 개, HDMI, SDXC</dd></div><div><dt>무선</dt><dd>Wi-Fi 7, Bluetooth 6</dd></div><div><dt>소리</dt><dd>스피커 여섯</dd></div><div><dt>마감</dt><dd>스페이스 블랙, 실버</dd></div></dl>
+    <p class="note" style="--r:9;--c:6;--w:4;--mr:14;--mc:1;--mw:4">MacBook Pro 14 M6 기준. Apple과 관계없는 연습 작업입니다.</p>
+  </div>
+</section>
+
+<section class="sec" id="contact">
+  <div class="g">
+    <h2 class="xl one" lang="en" style="--r:1;--c:1;--h:2;--w:9;--mw:4"><span>Say</span><span>Hello</span></h2>
+    <img class="front" src="models/m-back.webp" alt="뒤에서 본 노트북, 3D 렌더링" loading="lazy" style="--r:2;--c:3;--h:5;--w:7;--mr:2;--mc:1;--mh:4;--mw:4">
+    <a id="mail" href="mailto:pumpum548999@naver.com" style="--r:7;--c:1;--w:9;--mr:6;--mw:4">pumpum548999@naver.com</a>
+    <a class="note link" href="#hero" style="--r:8;--c:1;--w:2;--mr:7;padding-top:16px">맨 위로</a>
+  </div>
+</section>
 </main>
 
-<article id="view" tabindex="-1" aria-labelledby="v-name" hidden>
-  <header><button type="button" id="v-prev">이전</button><button type="button" id="v-next">다음</button><button type="button" id="v-close">닫기</button></header>
-  <h2 id="v-name"></h2>
-  <div id="v-info"><div><p id="v-text"></p><a id="v-link" target="_blank" rel="noopener"><b>사이트 열기</b></a></div><dl id="v-dl"></dl></div>
+<article id="view" class="sec" tabindex="-1" aria-labelledby="v-name" hidden>
+  <div class="g">
+    <button type="button" id="v-close" class="note" style="--r:1;--c:1;--w:2;padding:0 16px;align-self:center;justify-self:start;min-height:48px"><span class="dot">목록으로</span></button>
+    <div id="v-bar" style="--r:1;--c:8;--w:2;--mc:3"><button class="round" id="v-prev" type="button" aria-label="앞 단어"><svg viewBox="0 0 18 18"><path d="M16 9H3M8 3.500L2.500 9 8 14.500"/></svg></button><button class="round" id="v-fwd" type="button" aria-label="다음 단어"><svg viewBox="0 0 18 18"><path d="M2 9h13M10 3.500L15.500 9 10 14.500"/></svg></button></div>
+    <div id="v-board" style="--r:2;--c:1;--w:9;--h:5;--mw:4;--mh:6"><canvas id="b-view" role="img"></canvas></div>
+    <h2 id="v-name" class="xl" lang="en" style="--r:8;--c:1;--w:9;--h:3;--mh:2;--mr:9;--mw:4"></h2>
+    <p id="v-text" class="note b" style="--r:14;--c:1;--w:4;--h:1;--mr:14;--mc:1;--mw:4;--mh:1"></p>
+    <div id="v-crop" class="front" style="--r:9;--c:4;--w:6;--h:6;--mr:10;--mw:4;--mh:4"><img alt=""></div>
+  </div>
   <div id="v-pics"></div>
-  <button type="button" id="v-more"></button>
+  <div class="g"><a id="v-next" href="#" style="--r:2;--c:1;--w:9;--mw:4"><span class="big" lang="en"></span></a></div>
 </article>
 
+<script src="models/laptop.js"></script>
 <script>
 {
 /* ───────── 바꿔 쓰는 곳 ─────────
-   word   격자에서 움직이는 글자. 영어 소문자 6글자까지
-   images 그림·영상(mp4) 경로. 상세 화면에 나옵니다. 비우면 예시 그림이 나옵니다
-          예) images: ['works/1/01.jpg', 'works/1/02.jpg']
-   link   바깥 사이트 주소. 적으면 '사이트 열기'가 생깁니다
-   photo  배경 사진(저절로 흑백). at 은 사진에서 얼굴의 자리(가로, 세로 0~1)로, 화면이 좁아도 이곳이 보입니다
-   spot   넓은 화면에서 글자 여섯과 설명 글이 놓일 칸(칸·줄 두 자리씩, 8칸 격자). 얼굴을 비켜 잡습니다
-   phone  폰에서 글자 자리. FRAME 얼굴 위아래, LOW 아래 두 줄
-   사진: Pete Bellis, CC0. 출처는 models/credits.txt */
-const INTRO = {word:'design', title:'디자이너 이름', text:'소개 한 줄 자리입니다.', photo:'models/01.jpg', at:[.45,.46], phone:'FRAME', spot:'11 21 52 62 53 63 51'};
-const WORKS = [
-  {word:'poster', title:'콜라주 포스터', kind:'포스터', year:'2026', role:'',
-   text:'종이 조각이 모여 큰 글자 DESIGN이 되는 흑백 포스터입니다.', images:['works/1/01.jpg', 'works/1/02.jpg', 'works/1/03.jpg', 'works/1/04.jpg', 'works/1/05.jpg'], photo:'models/02.jpg', at:[.45,.38], phone:'LOW', spot:'51 61 62 72 53 63 52'},
-  {word:'letter', title:'작업 이름 둘',   kind:'서체',     year:'2026', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], photo:'models/03.jpg', at:[.575,.5], phone:'FRAME', spot:'11 21 12 22 63 73 13'},
-  {word:'motion', title:'작업 이름 셋',   kind:'모션',   year:'2026', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], photo:'models/04.jpg', at:[.4,.42], phone:'LOW', spot:'41 51 52 62 63 73 42'},
-  {word:'layout', title:'작업 이름 넷',   kind:'편집',     year:'2025', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], photo:'models/05.jpg', at:[.62,.45], phone:'FRAME', spot:'11 21 22 32 13 23 33'},
-  {word:'brand',  title:'작업 이름 다섯', kind:'브랜딩',   year:'2025', role:'맡은 일', text:'무엇을 위한 작업이었고 어떻게 풀었는지 적는 자리입니다.', images:[], photo:'models/06.jpg', at:[.67,.4], phone:'LOW', spot:'11 21 22 32 43 53 13'},
+   word   영어 소문자 6글자까지    move  움직임 이름(MOVES 의 열쇠)
+   still  상세 화면의 작은 그림(정사각)
+   photo  바탕이 비치는 3D 그림(webp). box 는 넓은 화면에서 그림이 놓일 자리(칸: 왼쪽, 위, 폭, 높이). 그림은 늘 글자보다 앞에 온다
+   spot   넓은 화면(9x5칸)에서 글자가 놓일 칸·줄. phone 은 폰(4x6칸)
+   images 상세 화면 아래에 이어 붙일 그림 */
+const WORDS = [
+  {word:'design', move:'build', line:'두께 1.55cm', photo:'models/w1.webp', still:'models/m-parts.webp', box:[0, 0, 6.2, 5], spot:'51 61 72 53 63 74', phone:'00 10 20 11 21 31', images:[]},
+  {word:'keys', move:'roll', line:'백라이트 Magic Keyboard', photo:'models/w2.webp', still:'models/m-macro.webp', box:[1.4, 0, 6.2, 5], spot:'01 12 72 83', phone:'00 10 21 31', images:[]},
+  {word:'motion', move:'slide', line:'최대 120Hz ProMotion', photo:'models/w3.webp', still:'models/m-stack.webp', box:[2.6, 0, 6.4, 5], spot:'00 10 11 21 03 13', phone:'00 10 20 11 21 31', images:[]},
+  {word:'screen', move:'split', line:'Liquid Retina XDR', photo:'models/w4.webp', still:'models/w4.webp', box:[2.8, 0, 6.2, 5], spot:'01 11 12 22 03 13', phone:'00 10 20 11 21 31', images:[]},
+  {word:'power', move:'light', line:'동영상 스트리밍 최대 24시간', photo:'models/w5.webp', still:'models/m-back.webp', box:[1.8, 0, 7.2, 5], spot:'00 11 02 13 04', phone:'00 10 11 21 31', images:[]},
 ];
-const OUTRO = {word:'hello', title:'함께 일해요', mail:'name@example.com', photo:'models/07.jpg', at:[.68,.42], phone:'LOW', spot:'11 21 22 32 43 53 13'};
-const TURN = 1150;                            // 화면이 넘어가는 시간 ms
+const MOVES = {build:'모이기', roll:'구르기', slide:'밀기', split:'나누기', light:'켜기'};
 /* ─────────────────────────────── */
 
-const PAPER = '#f2f2f2', INK = '#0a0a0a', FONT = 'Pretendard,"Noto Sans KR",sans-serif';
-const $ = q => document.querySelector(q), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
-const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, mod = (a, n) => ((a % n) + n) % n;
-const inout = t => t < .5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4;
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, isVideo = u => /\.(mp4|webm)$/i.test(u);
-const cv = $('#c'), g = cv.getContext('2d', {alpha:false}), main = $('main'), view = $('#view');
-const SL = [INTRO, ...WORKS, OUTRO], LAST = SL.length - 1;
+const ease = t => { t = clamp(t); return t < .5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4; }, esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const PAPER = '#faf9f6', INK = '#0c0c0b', LIME = '#bde24f', FONT = 'Pretendard,"Noto Sans KR",sans-serif', reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const spots = t => t.split(' ').map(v => [+v[0], +v[1]]), photos = {}, photo = u => photos[u] ||= Object.assign(new Image(), {src:u, onload() { boards.forEach(b => b.dirty = true); }});
+let u = 100, phone = false, playing = !reduce, boards = [], opened = -1, back = 0;
 
-/* ── 배경 사진 ── */
-const grain = (() => { const c = mk(220, 220), x = c.getContext('2d'), im = x.createImageData(220, 220); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.random() * 255; im.data[i + 3] = 26; } x.putImageData(im, 0, 0); return c; })();
-function backdrop(s, w, h, cap) {                  // 얼굴이 잘리지 않게 at 을 가운데로 두고 꽉 채운다. 흑백으로, 검은 글자가 읽히게 밝게
-  const c = mk(w, h), x = c.getContext('2d'), p = s.img; if (!p) { x.fillStyle = PAPER; x.fillRect(0, 0, w, h); return c; }
-  const k = Math.max(w / p.naturalWidth, h / p.naturalHeight), pw = p.naturalWidth * k, ph = p.naturalHeight * k; x.imageSmoothingQuality = 'high';
-  x.drawImage(p, clamp(w / 2 - s.at[0] * pw, w - pw, 0), clamp(h / 2 - s.at[1] * ph, h - ph, 0), pw, ph); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
-  x.fillStyle = 'rgba(242,242,242,.44)'; x.fillRect(0, 0, w, h);
-  const v = x.createLinearGradient(0, 0, 0, h); for (const [t, a] of [[0, .4], [1 / R, .12], [1.4 / R, 0], [1 - 1.3 / R, 0], [1 - .8 / R, C < 8 ? .6 : .22], [1, C < 8 ? .6 : .4]]) v.addColorStop(t, `rgba(242,242,242,${a})`); x.fillStyle = v; x.fillRect(0, 0, w, h);   // 메뉴와 작은 글씨가 놓이는 위아래는 더 밝게
-  if (cap) { const a = w / C, b = h / R, q = x.createRadialGradient(0, 0, 0, 0, 0, 1); for (const [t, o] of [[0, .62], [.5, .5], [.8, .16], [1, 0]]) q.addColorStop(t, `rgba(242,242,242,${o})`); x.save(); x.translate((cap[0] + .55) * a, (cap[1] + .42) * b); x.scale(a * 1.35, b * .95); x.fillStyle = q; x.fillRect(-1, -1, 2, 2); x.restore(); }   // 설명 글 뒤는 은은하게 밝게
-  x.fillStyle = x.createPattern(grain, 'repeat'); x.fillRect(0, 0, w, h); return c;
+/* ── 글자 한 칸을 미리 그려 둔다 ── */
+let tiles = new Map(), ink = INK; const pen = document.createElement('canvas').getContext('2d');
+function tile(q, wt, px) {                    // 영어는 한 크기로, 한글처럼 넓은 글자는 칸에 맞춘다. 아래로 내려오는 글자는 가운데, 나머지는 바닥에
+  const key = q + wt + '|' + px + ink; let c = tiles.get(key); if (c) return c; if (tiles.size > 240) tiles.clear();
+  pen.font = `${wt} 100px ${FONT}`; const m = pen.measureText(q), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 1, up = m.actualBoundingBoxAscent, dn = m.actualBoundingBoxDescent;
+  const pad = Math.round(8 * Math.min(devicePixelRatio || 1, 2)), z = px - pad * 2, F = z * 1.16, e = F / 100, k = Math.min(1, z * .98 / ((up + dn) * e)), s = Math.min(k, z * .98 / (w * e)), base = pad + (dn * e * k > z * .08 ? z / 2 + (up - dn) * e * k / 2 : z - dn * e * k);
+  c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'); x.translate((px - w * e * s) / 2 + m.actualBoundingBoxLeft * e * s, base); x.scale(s, k); x.font = `${wt} ${F}px ${FONT}`; x.fillStyle = ink; x.fillText(q, 0, 0); tiles.set(key, c); return c;
 }
 
-/* ── 격자와 글자 자리 ── */
-let W, H, dpr, C, R, cw, ch, fs, hot = [];
-const FRAME = {3:[[0,1],[1,1],[2,1],[0,-2],[1,-2],[2,-2],[1,-1]], 4:[[0,1],[1,1],[2,1],[1,-2],[2,-2],[3,-2],[1,-1]]};   // 폰: 얼굴 위아래로 세 글자씩. 줄이 음수면 아래에서부터
-const LOW = {3:[[0,-3],[1,-3],[2,-3],[0,-2],[1,-2],[2,-2],[1,-1]], 4:[[0,-3],[1,-3],[2,-3],[1,-2],[2,-2],[3,-2],[1,-1]]};      // 폰: 얼굴이 위쪽인 사진은 아래 두 줄에
-const box = {};                               // 글자 하나의 실제 크기 (100px 기준)
-function size(q, wt) { return box[q + wt] ||= (() => { g.font = `${wt} 100px ${FONT}`; const m = g.measureText(q); return {l:m.actualBoundingBoxLeft, w:m.actualBoundingBoxLeft + m.actualBoundingBoxRight, u:m.actualBoundingBoxAscent, d:m.actualBoundingBoxDescent}; })(); }
-const spots = s => s.spot.split(' ').map(v => [+v[0], +v[1]]);
-function place(s) { const v = (C === 8 ? spots(s) : {FRAME, LOW}[s.phone][C]).map(([c, r]) => [c, r < 0 ? R + r : r]); s.L = [...s.word.slice(0, 6)].map((q, k) => ({q, c:v[k][0], r:v[k][1], ph:0, tw:null, hot:0})); s.cap = v[6]; }
+/* ── 움직임 다섯. t = 그 글자의 시계(초). 0 이면 온전한 글자 ── */
+const weight = k => mod(k, 3) === 2 ? 100 : 900, noise = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+const DRAW = {
+  roll(g, q, t, X, Y, s) {
+    const c = t / 1.5, k = Math.floor(c), half = noise(k + q.charCodeAt()) < .3 ? .42 : 0, prev = noise(k - 1 + q.charCodeAt()) < .3 && k > 0 ? .42 : 0, ph = lerp(k + prev, k + 1 + half, ease((c - k - .45) / .55));
+    for (const j of [Math.floor(ph), Math.floor(ph) + 1]) { const y = (j - ph) * s, a = Math.max(0, -y), b = Math.min(s, s - y); if (b - a > .5) g.drawImage(tile(q, weight(j), s), 0, a, s, b - a, X, Y + y + a, s, b - a); }
+  },
+  build(g, q, t, X, Y, s) {
+    const c = mod(t, 5.2), im = tile(q, 900, s), n = 4, d = s / n, turn = Math.floor(t / 5.2);
+    for (let i = 0; i < 16; i++) { const a = i % 4, b = i >> 2, r = noise(i * 3.7 + turn * 9 + q.charCodeAt()), out = ease((c - 2.6 - r * .5) / .8) * (1 - ease((c - 3.9 - r * .5) / .8)); const dx = (noise(i + turn * 5 + 1) - .5) * s * 1.3 * out, dy = (noise(i + turn * 7 + 2) - .5) * s * 1.3 * out; g.drawImage(im, a * d, b * d, d, d, X + a * d + dx, Y + b * d + dy, d + .5, d + .5); }
+  },
+  slide(g, q, t, X, Y, s) {
+    const n = 14, im = tile(q, 900, s), d = s / n, c = mod(t, 3.4), turn = Math.floor(t / 3.4), dir = turn % 2 ? -1 : 1;
+    for (let i = 0; i < n; i++) { const o = Math.round(ease((c - 1.1 - i * .05) / 1.3) * s) % s; for (const x of o ? [dir * o, dir * (o - s)] : [0]) { const a = Math.max(0, -x), b = Math.min(s, s - x); if (b - a > .5) g.drawImage(im, a, i * d, b - a, d, X + x + a, Y + i * d, b - a, d + .5); } }
+  },
+  split(g, q, t, X, Y, s) {
+    const A = [1, .5, .24, .7], B = [1, .5, .68, .26], c = t / 1.9, k = Math.floor(c), e = ease((c - k - .4) / .6), a = lerp(A[mod(k, 4)], A[mod(k + 1, 4)], e), b = lerp(B[mod(k, 4)], B[mod(k + 1, 4)], e);
+    for (const [x, y, w, h, wt] of [[0, 0, a, b, 900], [a, 0, 1 - a, b, 100], [0, b, a, 1 - b, 100], [a, b, 1 - a, 1 - b, 900]]) if (w * s > 2 && h * s > 2) g.drawImage(tile(q, wt, s), X + x * s, Y + y * s, w * s, h * s);
+    g.fillStyle = ink; const l = Math.max(1, s * .008); if (a < .99) g.fillRect(X + a * s, Y, l, s); if (b < .99) g.fillRect(X, Y + b * s, s, l);
+  },
+  light(g, q, t, X, Y, s, i, n) {
+    const c = mod(t / .9, n), on = Math.floor(c) === i && t > 0, f = c - Math.floor(c), w = on ? ease(f / .35) * (1 - ease((f - .72) / .28)) : 0;
+    if (w > 0) { g.fillStyle = this.onLime ? '#fff' : LIME; f < .5 ? g.fillRect(X, Y, s * w, s) : g.fillRect(X + s * (1 - w), Y, s * w, s); } g.drawImage(tile(q, w > .5 ? 100 : 900, s), X, Y);
+  },
+};
+
+/* ── 글자판: 캔버스 하나에 칸 여러 개 ── */
+class Board {
+  constructor(el, o) { Object.assign(this, {el, g:el.getContext('2d'), L:[], cols:9, rows:1, move:'roll', hover:-1, seen:false, dirty:true}); boards.push(this); this.set(o);
+    new IntersectionObserver(l => { this.seen = l.at(-1).isIntersecting; this.dirty = true; }).observe(el);
+    el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(), c = Math.floor((e.clientX - b.left) / b.width * this.cols), r = Math.floor((e.clientY - b.top) / b.height * this.rows); this.hover = this.L.findIndex(l => l.c === c && l.r === r); }); el.addEventListener('pointerleave', () => this.hover = -1); }
+  set(o) { Object.assign(this, o); const at = this.place(); this.L = [...this.word].slice(0, at.length).map((q, i) => ({q, c:at[i][0], r:at[i][1], t:playing ? i * -.22 : 0, v:0})); this.dirty = true; }
+  size() { const s = Math.round((this.el.clientWidth || 1) / this.cols * Math.min(devicePixelRatio || 1, 2)); this.s = s; this.el.width = s * this.cols; this.el.height = s * this.rows; this.dirty = true; }
+  tick(dt) { for (const [i, l] of this.L.entries()) { const on = i === this.hover; l.v += ((on ? 3 : 0) - l.v) * Math.min(1, dt * 7); const d = dt * ((playing ? 1 : 0) + (l.v > .02 ? l.v : 0)); if (d) { l.t += d; this.dirty = true; } } }
+  draw() {
+    const {g, s, cols, rows} = this, W = s * cols, H = s * rows; g.clearRect(0, 0, W, H);
+    this.L.forEach((l, i) => { g.save(); if (this.move !== 'build') { g.beginPath(); g.rect(l.c * s, l.r * s, s, s); g.clip(); } DRAW[this.move].call(this, g, l.q, Math.max(0, this.move === 'light' ? this.L[0].t : l.t), l.c * s, l.r * s, s, i, Math.max(3, this.L.length)); g.restore(); });
+    const p = this.photo && photo(this.photo);                     // 그림은 글자보다 앞에, 정한 자리에 꽉 차게
+    if (p?.naturalWidth) { const [x, y, w, h] = phone ? [0, 1.6, 4, 4.4] : this.box, k = Math.min(w * s / p.naturalWidth, h * s / p.naturalHeight), pw = p.naturalWidth * k, ph = p.naturalHeight * k; g.drawImage(p, (x + w / 2) * s - pw / 2, (y + h / 2) * s - ph / 2, pw, ph); }
+    ink = INK; this.dirty = false;
+  }
+}
+const mine = new Board($('#b-word'), {word:'macbook', move:'light', place() { return spots(phone ? '00 10 20 30 01 11 21 31' : '00 10 20 30 40 50 60 70'); }});
+const big = new Board($('#b-view'), {word:'', place() { const w = WORDS[opened]; return w ? spots(phone ? w.phone : w.spot) : []; }});
+
+/* ── 크기 ── */
 function layout() {
-  W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr;
-  if (W > H) { C = 8; R = clamp(Math.round(H / (W / 8)), 4, 5); } else { C = W < 600 ? 3 : 4; R = clamp(Math.round(H / (W / C)), 6, 7); }
-  cw = W / C; ch = H / R; fs = Math.min(cw * .92 / size('n', 900).w, ch * .94 / Math.max(size('d', 900).u, size('p', 900).u + size('p', 900).d)) * 100;
-  hot = Array(C * R).fill(0); SL.forEach(s => { place(s); s.bg = null; }); document.body.classList.toggle('low', C < 8 || R < 5);
-  for (const [k, v] of [['--c', C], ['--cw', cw + 'px'], ['--ch', ch + 'px']]) document.documentElement.style.setProperty(k, v);
-  words(); dirty = true;
-}
-const bg = i => i < 0 || !SL[i].img ? null : SL[i].bg ||= backdrop(SL[i], Math.round(W * Math.min(dpr, 1.5)), Math.round(H * Math.min(dpr, 1.5)), SL[i].cap);
-
-/* ── 글자 한 칸: 같은 글자가 굵게·굵게·얇게 이어진 띠가 칸 안에서 구른다 ── */
-const weight = k => mod(k, 3) === 2 ? 100 : 900;
-function reel(x, q, ph, X, Y, w, h, F) {
-  const k0 = Math.floor(ph);
-  for (const k of [k0, k0 + 1]) {
-    const y = Y + (k - ph) * h; if (y >= Y + h || y + h <= Y) continue;
-    const wt = weight(k), b = size(q, wt), e = F / 100, sx = Math.min(1, w * .94 / (b.w * e)), tall = (b.u + b.d) * e, gap = h * .03;
-    const base = b.d * e > h * .08 ? y + h / 2 + (b.u - b.d) * e / 2 : y + h - gap - b.d * e;      // 아래로 내려오는 글자는 가운데, 나머지는 바닥에
-    x.save(); x.beginPath(); x.rect(X, Math.max(y, Y), w, Math.min(y + h, Y + h) - Math.max(y, Y)); x.clip();
-    x.translate(X + (w - b.w * e * sx) / 2 + b.l * e * sx, base); x.scale(sx, 1); x.font = `${wt} ${F}px ${FONT}`; x.fillStyle = INK; x.fillText(q, 0, 0); x.restore();
-  }
+  const w = root.clientWidth, was = phone; phone = w <= 860; const n = phone ? 4 : 9; u = Math.floor((phone ? (w - 32) / 4 : w / 11) / 8) * 8; root.style.setProperty('--u', u + 'px'); root.style.setProperty('--x', Math.round((w - u * n) / 2) + 'px');
+  for (const [b, d, m] of [[mine, [9, 1], [4, 2]], [big, [9, 5], [4, 6]]]) { [b.cols, b.rows] = phone ? m : d; if (was !== phone) b.set({}); b.size(); }
+  stops(); steps();
 }
 
-/* ── 한 장 그리기 ── */
-let at = 0, turn = null, dirty = true, playing = !reduce, time = 0;
-function draw() {
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const A = turn ? turn.a : at, B = turn ? turn.b : at, bgA = bg(A), bgB = turn ? bg(B) : null, mv = [], near = 1.035 - .035 * Math.cos(time * .374), ox = W * (.5 + .3 * Math.sin(time * .374)), oy0 = H * .42;   // 사진이 천천히 다가왔다 물러난다
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    const X = c * cw, Y = r * ch, z = hot[r * C + c]; let t = 0;
-    if (turn) t = inout(clamp((turn.t - Math.hypot(c - turn.c, r - turn.r) / turn.far * .5) / .5));
-    const d = (c % 2 ? -1 : 1) * (turn ? turn.dir : 1); mv.push([t, d]);
-    if (t > 0 && t < 1) { g.save(); g.beginPath(); g.rect(X, Y, cw, ch); g.clip(); }
-    const tile = (im, oy) => {
-      if (!im) { g.fillStyle = PAPER; g.fillRect(X, Y + oy, cw + .5, ch + .5); return; }
-      const k = im.width / W, s = 1 / (1 + .55 * z), sw = cw * s, sh = ch * s, u = ox + (X + (cw - sw) / 2 - ox) / near, v = oy0 + (Y + (ch - sh) / 2 - oy0) / near; g.drawImage(im, u * k, v * k, sw / near * k, sh / near * k, X, Y + oy, cw + .5, ch + .5);
-    };
-    if (t < 1) tile(bgA, -d * t * ch); if (t > 0) tile(bgB, d * (1 - t) * ch);
-    if (t > 0 && t < 1) g.restore();
-  }
-  g.fillStyle = 'rgba(10,10,10,.3)'; for (let c = 1; c < C; c++) g.fillRect(Math.round(c * cw), 0, 1, H); for (let r = 1; r < R; r++) g.fillRect(0, Math.round(r * ch), W, 1);
-  const type = (i, out) => { if (i >= 0) for (const l of SL[i].L) {
-    const [t, d] = mv[l.r * C + l.c], oy = out ? -d * t * ch : d * (1 - t) * ch, X = l.c * cw, Y = l.r * ch; if (Math.abs(oy) >= ch) continue;
-    if (oy) { g.save(); g.beginPath(); g.rect(X, Y, cw, ch); g.clip(); } reel(g, l.q, l.ph, X, Y + oy, cw, ch, fs); if (oy) g.restore();
-  } };
-  if (turn) { type(A, true); type(B, false); } else type(at, true);
+/* ── 연두 점: 구역마다 쉬는 자리가 있고, 스크롤하면 다음 자리로 튄다 ── */
+const ball = $('#ball'); let S = [];
+function stops() { S = $$('.stop').map(e => { const b = e.getBoundingClientRect(); return [b.left + scrollX + e.dataset.x * u, b.top + scrollY + e.dataset.y * u]; }); roll(); }
+function roll() {
+  if (!S.length) return; const f = scrollY + innerHeight * .5; let i = 0; while (i < S.length - 2 && f > S[i + 1][1]) i++; const [a, b] = [S[i], S[i + 1]], t = clamp((f - a[1]) / (b[1] - a[1])), k = reduce ? +(t > .5) : ease((t - .15) / .7);
+  ball.style.transform = `translate(${lerp(a[0], b[0], k) + Math.sin(k * Math.PI) * u * .7 * (i % 2 ? -1 : 1)}px,${lerp(a[1], b[1], k * k * .6 + k * .4)}px)`;
 }
+addEventListener('scroll', () => { roll(); if (matchMedia('(hover:none)').matches) { const m = innerHeight * .5, r = $$('.row').map(e => { const b = e.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - m); }); light(r.indexOf(Math.min(...r))); } }, {passive:true});
 
-/* ── 시간 ── */
-let last = 0, nextRoll = 0, arrived = 0, hx = -1;
-const roll = (l, to, ms) => l.tw = {a:l.ph, b:to, t:0, ms};
-function idle(now) {                          // 가만히 있어도 글자가 하나씩 구른다. 반쯤 잘린 채 멈추기도 한다
-  const l = pick(SL[at].L); nextRoll = now + rnd(180, 480); if (l.tw || now - l.hot < 900) return;
-  const n = Math.floor(l.ph) + 1, k = Math.random(); let to = n; if (k < .34) to = n + pick([.36, .5, .62]); else while (weight(to) === 100 && k < .82) to++;
-  roll(l, to, 620);
-}
-function frame(now) {
-  const dt = Math.min(60, now - last || 16); last = now; requestAnimationFrame(frame);
-  if (turn) { turn.t += dt / turn.ms; dirty = true; if (turn.t > .72 && !turn.said) { turn.said = true; if (turn.b >= 0) words(); } if (turn.t >= 1) { const f = turn.done; turn = null; arrived = now; nextRoll = now + 900; f && f(); } }
-  if (!view.hidden) return; if (playing) { time += dt / 1000; dirty = true; }
-  for (const i of turn ? [turn.a, turn.b] : [at]) if (i >= 0) for (const l of SL[i].L) {
-    if (l.tw) { const w = l.tw; w.t += dt / w.ms; l.ph = w.t >= 1 ? w.b : lerp(w.a, w.b, inout(w.t)); if (w.t >= 1) l.tw = null; dirty = true; }
-    else if (l.hot && now - l.hot > 260) { l.hot = 0; if (l.ph % 1) roll(l, Math.round(l.ph), 420); }
-  }
-  for (let i = 0; i < hot.length; i++) { const to = i === hx && !turn && playing ? 1 : 0; if (Math.abs(hot[i] - to) > .004) { hot[i] += (to - hot[i]) * (1 - Math.exp(-dt / (to ? 70 : 240))); dirty = true; } else hot[i] = to; }
-  if (playing && !turn && now > nextRoll) idle(now);
-  if (dirty) { draw(); dirty = false; }
-}
+/* ── 단어 다섯 줄 ── */
+const GO = '<span class="go"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 3.500L15.500 9 10 14.500"/></svg></span>';
+$('#rows').innerHTML = WORDS.map((w, i) => `<a class="row" aria-label="${w.word}, ${esc(w.line)}" href="#work-${i + 1}"><b lang="en">${esc(w.word)}</b><span class="ph"><img src="${w.photo}" alt="" loading="lazy"></span>${GO}</a>`).join('');
+const light = i => $$('.row').forEach((r, k) => r.classList.toggle('on', k === i)); light(1); $$('.row').forEach((r, i) => { r.onpointerenter = e => e.pointerType === 'mouse' && light(i); r.onfocus = () => light(i); });
 
-/* ── 글 ── */
-const setHash = h => { try { history.replaceState(null, '', h); } catch { location.hash = h; } };
-function words() {
-  const s = SL[at], cap = $('#cap'), n = at - 1; main.classList.add('on');
-  cap.innerHTML = `<b>${esc(s.title)}</b>` + (at === 0 ? esc(s.text) : at === LAST ? `<a href="mailto:${esc(s.mail)}">${esc(s.mail)}</a>` : `${esc(s.kind)}, ${esc(s.year)}<br><button type="button" id="open">작업 보기</button>${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">사이트 열기</a>` : ''}`);
-  if (WORKS[n]) $('#open').onclick = () => location.hash = 'work-' + (n + 1);
-  cap.style.left = s.cap[0] * cw + 'px'; cap.style.top = (s.cap[1] + (C === 8 ? .3 : .12)) * ch + 'px';
-  $('#count').innerHTML = `<b>${at + 1}</b>/ ${SL.length}`; $('#mail').hidden = at === LAST;
-  document.querySelectorAll('#bar a:not(.logo)').forEach((a, i) => (i ? at === LAST : WORKS[n]) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-}
+/* ── 2D 도면: 3D 모형과 같은 치수(cm)로 그린다 ── */
+const PLAN = {
+  deck() { const k = KEYS.map(([x, y, w, h, n]) => `<rect x="${(x - w / 2).toFixed(2)}" y="${(-y - h / 2).toFixed(2)}" width="${w}" height="${h}" rx=".2"${n === 'L' ? ' fill="#bde24f"' : ''}/>` + (n && n.length === 1 && !'<>^v'.includes(n) ? `<text x="${x}" y="${-y + .27}">${esc(n)}</text>` : '')).join(''), dots = [-1, 1].map(s => Array.from({length:36}, (_, i) => `M${s * 14.3 - .01} ${-8.6 + i * .32}h.02M${s * 14.75 - .01} ${-8.6 + i * .32}h.02M${s * 15.1 - .01} ${-8.6 + i * .32}h.02`).join('')).join('');
+    return `<svg class="deck" viewBox="-18.5 -18.5 37 37"><g fill="none" stroke="#0c0c0b" stroke-width=".09"><rect x="-15.6" y="-11" width="31.2" height="22" rx="1.05"/><rect x="-14.05" y="-8.9" width="28.1" height="11.75" rx=".3"/><rect x="-6.5" y="3.4" width="13" height="7.2" rx=".26"/><path d="M-2.6 11a.45.45 0 0 1 .45-.4h4.3a.45.45 0 0 1 .45.4"/>${k}<path d="${dots}" stroke-width=".16" stroke-linecap="round"/><path d="M-15.6-12.2v-2.4M15.6-12.2v-2.4M-15.6-13.4h12M3.6-13.4h12M-15.6-13.4l.7-.3v.6zM15.6-13.4l-.7-.3v.6z"/></g><g fill="#0c0c0b" font-family="Pretendard" font-size=".8" text-anchor="middle"><style>.deck text{stroke:none;fill:#0c0c0b;font:500 .78px Pretendard}</style><text y="-13" style="font-size:1.35px">31.26 cm</text></g></svg>`; },
+  front: () => `<svg viewBox="-18.5 -18.5 37 37"><g fill="none" stroke="#0c0c0b" stroke-width=".09"><rect x="-15.6" y="-12" width="31.2" height="21.9" rx="1.05"/><rect x="-14.95" y="-11.3" width="29.9" height="19.3" rx=".5"/><path d="M-1.7-11.3v.4a.3.3 0 0 0 .3.3h2.8a.3.3 0 0 0 .3-.3v-.4M-16.4 10.3h32.8v.5a.7.7 0 0 1-.7.7h-31.400a.7.7 0 0 1-.7-.7zM-2.600 10.300a.400.400 0 0 0 .400.400h4.400a.400.400 0 0 0 .400-.400"/>${[1, 2, 3, 4].map(i => `<path d="M${-14.95 + i * 5.98}-11.3v19.300" opacity=".3"/>`).join('')}${[1, 2].map(i => `<path d="M-14.95 ${-11.3 + i * 6.43}h29.9" opacity=".3"/>`).join('')}</g><g style="font:900 7.2px Pretendard" text-anchor="middle" fill="#0c0c0b"><rect x="-2.99" y="-4.87" width="5.98" height="6.43" fill="#bde24f"/><text x="-5.98" y=".9">a</text><text y=".9" style="font-weight:100">a</text><text x="5.98" y=".9">a</text></g></svg>`,
+  side: () => `<svg viewBox="-16 -23 34 34"><g fill="none" stroke="#0c0c0b" stroke-width=".22" stroke-linejoin="round"><rect x="-12" y="4" width="22" height="1.15" rx=".4"/>${[20, 50, 80].map(a => `<path d="M10 4L${(10 - 21.9 * Math.cos(a * Math.PI / 180)).toFixed(2)} ${(4 - 21.9 * Math.sin(a * Math.PI / 180)).toFixed(2)}" stroke-width=".12" opacity=".55"/>`).join('')}<path d="M10 4L${(10 - 21.9 * Math.cos(110 * Math.PI / 180)).toFixed(2)} ${(4 - 21.9 * Math.sin(110 * Math.PI / 180)).toFixed(2)}" stroke-width=".7"/><path d="M1 4a9 9 0 0 1 ${(9 + 9 * Math.cos(70 * Math.PI / 180)).toFixed(2)} ${(-9 * Math.sin(70 * Math.PI / 180)).toFixed(2)}" stroke-dasharray=".5 .5"/></g><circle cx="10" cy="4" r="1.3" fill="#bde24f"/></svg>`,
+};
+$$('[data-plan]').forEach(e => e.innerHTML = PLAN[e.dataset.plan]());
 
-/* ── 화면 넘기기: 칸마다 뒤집힌다. (c, r) 은 시작 칸 ── */
-function flip(b, c = C >> 1, r = R >> 1, dir = 1, ms = TURN, done) {
-  const a = turn ? turn.b : at0; at0 = b; main.classList.remove('on');
-  if (b >= 0) for (const l of SL[b].L) { l.hot = 0; if (reduce) l.ph = 0; else { l.ph = -3; roll(l, 0, ms * 1.15); } }
-  if (reduce) { turn = null; if (b >= 0) words(); dirty = true; done && done(); return; }
-  turn = {a, b, t:0, c, r, dir, ms, done, far:Math.max(...[[0, 0], [C - 1, 0], [0, R - 1], [C - 1, R - 1]].map(q => Math.hypot(q[0] - c, q[1] - r)))};
-}
-let at0 = 0;
-const busy = () => turn || opened >= 0;
-const spotHash = n => n === 0 ? '#about' : n === LAST ? '#contact' : '#work';
-function go(n, c, r) { if (n < 0 || n > LAST || n === at || busy()) return; const d = n > at ? 1 : -1; at = n; setHash(spotHash(n)); flip(n, c, r, d); }
+/* ── 써 보기 ── */
+$('#modes').innerHTML = Object.entries(MOVES).map(([k, v]) => `<button type="button" class="note" data-m="${k}" aria-pressed="${k === mine.move}" style="padding-top:0">${v}</button>`).join('');
+$$('#modes button').forEach(b => b.onclick = () => { $$('#modes button').forEach(q => q.setAttribute('aria-pressed', q === b)); mine.set({move:b.dataset.m}); });
+$('#word').oninput = e => mine.set({word:e.target.value.replace(/\s/g, '')}); $('#word').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); };
 
-/* ── 마우스·손가락·키 한 번 = 화면 하나 ── */
-let lastWheel = 0, ty = null, mx = 0, my = 0;
-const cell = (x, y) => [clamp(Math.floor(x / cw), 0, C - 1), clamp(Math.floor(y / ch), 0, R - 1)];
-addEventListener('wheel', e => { const now = performance.now(), more = now - lastWheel < 160 && now - arrived < 500; lastWheel = now; if (!busy() && !more && !e.ctrlKey && Math.abs(e.deltaY) > 3) go(at + Math.sign(e.deltaY), ...cell(e.clientX, e.clientY)); }, {passive:true});
-addEventListener('touchstart', e => ty = e.touches.length === 1 ? e.touches[0].clientY : null, {passive:true});
-addEventListener('touchmove', e => { if (ty === null || busy()) return; const t = e.touches[0], d = ty - t.clientY; if (Math.abs(d) > 36) { ty = null; go(at + Math.sign(d), ...cell(t.clientX, t.clientY)); } }, {passive:true});
-addEventListener('keydown', e => {
-  if (!view.hidden) { if (e.key === 'Escape') shut(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); return; }
-  if (busy() || e.key === ' ' && e.target.closest('a,button')) return;
-  const n = {ArrowDown:at + 1, ArrowRight:at + 1, PageDown:at + 1, ' ':at + 1, ArrowUp:at - 1, ArrowLeft:at - 1, PageUp:at - 1, Home:0, End:LAST}[e.key]; if (n !== undefined) { e.preventDefault(); go(n); }
-});
-addEventListener('pointermove', e => {        // 마우스가 지나간 칸: 사진은 당겨지고 글자는 손을 따라 구른다
-  if (e.pointerType !== 'mouse') return; const [c, r] = cell(e.clientX, e.clientY), dx = e.clientX - mx, dy = e.clientY - my; mx = e.clientX; my = e.clientY; hx = e.target === cv ? r * C + c : -1;
-  if (busy() || hx < 0 || !playing) return; const l = SL[at].L.find(q => q.c === c && q.r === r); if (l) { l.tw = null; l.ph -= clamp((dy + dx * .6) / ch, -.5, .5); l.hot = performance.now(); dirty = true; }
-});
-document.documentElement.addEventListener('pointerleave', () => hx = -1);
-cv.addEventListener('click', e => go((at + 1) % SL.length, ...cell(e.clientX, e.clientY)));
-$('#play').onclick = () => { playing = !playing; $('#play').classList.toggle('off', !playing); $('#play').ariaLabel = playing ? '움직임 멈춤' : '움직임 재생'; };
-document.querySelectorAll('#bar a').forEach(a => a.onclick = e => { e.preventDefault(); go({'#about':0, '#work':1, '#contact':LAST}[a.hash]); });
+/* ── 원리 ── */
+const track = $('#track'), span = () => u * 3, steps = () => { $('#prev').disabled = track.scrollLeft < 4; $('#next').disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4; };
+$('#prev').onclick = () => track.scrollBy({left:-span(), behavior:reduce ? 'auto' : 'smooth'}); $('#next').onclick = () => track.scrollBy({left:span(), behavior:reduce ? 'auto' : 'smooth'}); track.addEventListener('scroll', steps, {passive:true});
 
-/* ── 작업 상세: 주소 #work-1 부터 ── */
-let opened = -1; const num = n => mod(n, WORKS.length);
-function still(s, n) {                        // 그림이 없을 때 쓰는 예시
-  const [w, h, c, r] = [[1600, 1000, 8, 5], [900, 1100, 1, 1], [900, 1100, 3, 4]][n], q = mk(w, h), x = q.getContext('2d'), a = w / c, b = h / r; x.drawImage(backdrop(s, w, h), 0, 0);
-  x.fillStyle = 'rgba(10,10,10,.3)'; for (let i = 1; i < c; i++) x.fillRect(i * a | 0, 0, 2, h); for (let i = 1; i < r; i++) x.fillRect(0, i * b | 0, w, 2);
-  const F = Math.min(a * .92 / size('n', 900).w, b * .94 / Math.max(size('d', 900).u, size('p', 900).u + size('p', 900).d)) * 100, p = n === 1 ? [[0, 0]] : n ? [[0,0],[1,0],[2,0],[0,3],[1,3],[2,3]] : spots(s);
-  [...s.word.slice(0, n === 1 ? 1 : 6)].forEach((l, i) => reel(x, l, n === 1 ? .42 : pick([0, 0, 1.4, .5, 1.62]), p[i][0] * a, p[i][1] * b, a, b, F));
-  q.className = n ? 'half' : ''; q.setAttribute('role', 'img'); q.setAttribute('aria-label', '예시 그림'); return q;
-}
-function pair() {                             // 세로 그림은 두 장씩 나란히, 짝이 없으면 가운데
-  const a = [...$('#v-pics').children], tall = e => e.naturalHeight > e.naturalWidth * 1.05;
-  for (let i = 0; i < a.length; i++) if (a[i].tagName === 'IMG') { const two = tall(a[i]) && a[i + 1] && tall(a[i + 1]); a[i].className = two ? 'half' : tall(a[i]) ? 'solo' : ''; if (two) a[++i].className = 'half'; }
-}
+/* ── 움직임 멈추기 ── */
+const label = () => $('#play').textContent = playing ? '움직임 멈추기' : '움직임 켜기'; label(); $('#play').onclick = () => { playing = !playing; label(); };
+
+/* ── 단어 상세: 주소 #work-1 부터 ── */
+const view = $('#view'), main = $('#main');
 function show(n) {
-  const w = WORKS[n]; opened = n; at = at0 < 0 ? n + 1 : at;
-  $('#v-name').textContent = w.title; $('#v-text').textContent = w.text; w.link ? $('#v-link').href = w.link : $('#v-link').removeAttribute('href');
-  $('#v-dl').innerHTML = [['분야', w.kind], ['연도', w.year], ['맡은 일', w.role]].filter(q => q[1]).map(q => `<div><dt>${q[0]}</dt><dd>${esc(q[1])}</dd></div>`).join('');
-  $('#v-pics').replaceChildren(...(w.images.length ? w.images.map((u, i) => {
-    if (isVideo(u)) { const v = document.createElement('video'); v.src = u; v.controls = v.playsInline = true; v.preload = 'metadata'; return v; }
-    const m = new Image(); m.onload = pair; m.src = u; m.alt = `${w.title} ${i + 1}`; return m; }) : [0, 1, 2].map(i => still(w, i))));
-  $('#v-more').innerHTML = `다음 작업<br><b>${esc(WORKS[num(n + 1)].title)}</b>`;
-  view.hidden = false; view.scrollTop = 0; main.inert = $('#bar').inert = true; view.focus({preventScroll:true}); document.title = `${w.title}, 움직이는 레터 포트폴리오`;
+  const w = WORDS[n]; if (opened < 0) back = scrollY; opened = n; view.hidden = false; main.inert = true; document.body.style.overflow = 'hidden';
+  $('#v-name').textContent = w.word; $('#v-text').innerHTML = `<b class="sub dot">${esc(w.line)}</b>`; $('#b-view').setAttribute('aria-label', `${w.word}, ${w.line}`); const im = $('#v-crop img'); im.src = w.still;
+  $('#v-pics').innerHTML = w.images.map((s, i) => `<img src="${s}" alt="${esc(w.word)} 그림 ${i + 1}" loading="lazy">`).join(''); $('#v-pics').style.marginTop = w.images.length ? 'var(--u)' : 0;
+  const nx = mod(n + 1, WORDS.length); $('#v-next').href = '#work-' + (nx + 1); $('#v-next').setAttribute('aria-label', `다음 단어 ${WORDS[nx].word}`); $('#v-next span').innerHTML = `<span class="thin">Next</span> ${WORDS[nx].word}`;
+  big.set({word:w.word, move:w.move, photo:w.photo, box:w.box}); big.size(); view.scrollTop = 0; view.focus({preventScroll:true}); document.title = `${w.word}, MacBook Pro, 움직이는 레터`;
 }
 function route() {
-  const m = /^#work-(\d+)$/.exec(location.hash), n = m ? m[1] - 1 : -1;
-  if (WORKS[n]) { if (opened >= 0) { at = n + 1; return show(n); } opened = n; at = n + 1; return flip(-1, C >> 1, R >> 1, 1, 720, () => show(n)); }
-  if (opened >= 0) { const was = opened; opened = -1; view.hidden = true; $('#v-pics').replaceChildren(); main.inert = $('#bar').inert = false; document.title = '움직이는 레터 포트폴리오'; at = was + 1; flip(at, C >> 1, R >> 1, -1, 900, () => $('#open')?.focus({preventScroll:true})); return; }
-  const k = {'#about':0, '#contact':LAST}[location.hash]; if (k !== undefined) go(k);
+  const m = /^#work-(\d+)$/.exec(location.hash), n = m ? m[1] - 1 : -1; if (WORDS[n]) return show(n); if (opened < 0) return;
+  const was = opened; opened = -1; view.hidden = true; main.inert = false; document.body.style.overflow = ''; document.title = 'MacBook Pro, 움직이는 레터'; if (location.hash === '#work') scrollTo({top:back || $('#work').offsetTop, behavior:'instant'}); $$('.row')[was].focus({preventScroll:true});
 }
-const step = d => { setHash('#work-' + (num(opened + d) + 1)); route(); }, shut = () => { setHash('#work'); route(); };
-$('#v-prev').onclick = () => step(-1); $('#v-next').onclick = $('#v-more').onclick = () => step(1); $('#v-close').onclick = shut;
-addEventListener('hashchange', route);
+const to = n => location.hash = 'work-' + (mod(n, WORDS.length) + 1); $('#v-prev').onclick = () => to(opened - 1); $('#v-fwd').onclick = () => to(opened + 1); const shut = () => location.hash = 'work'; $('#v-close').onclick = shut;
+addEventListener('hashchange', route); addEventListener('keydown', e => { if (opened < 0) return; if (e.key === 'Escape') shut(); if (e.key === 'ArrowLeft') to(opened - 1); if (e.key === 'ArrowRight') to(opened + 1); });
 
-/* ── 시작 ── */
-(async () => {
-  const all = SL.map(s => s.word).join('') + 'nx';
-  const deep = /^#work-(\d+)$/.exec(location.hash), to = {'#contact':LAST, '#work':1}[location.hash] ?? (WORKS[deep?.[1] - 1] ? +deep[1] : 0);
-  const load = s => s.img ? 0 : new Promise(r => { const im = new Image(); im.onload = () => { s.img = im; s.bg = null; dirty = true; r(); }; im.onerror = r; im.src = s.photo; });
-  await Promise.race([Promise.all([load(SL[to]), ...[900, 100].map(w => document.fonts.load(`${w} 40px Pretendard`, all))]).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
-  at = at0 = to; layout(); SL.forEach(load);                                         // 첫 사진부터, 나머지는 이어서
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
-  at0 = -1; flip(to, 0, 0, 1, reduce ? 0 : 1300);                      // 첫 등장: 흰 칸이 뒤집히며 나온다
-  if (/^#work-\d+$/.test(location.hash)) { turn = null; at0 = -1; route(); }
-  requestAnimationFrame(frame);
-})();
+/* ── 시간 ── */
+let last = 0; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.06, (now - last) / 1000); last = now; for (const b of boards) if (b.seen && (opened < 0) === (b !== big)) { b.tick(dt); if (b.dirty) b.draw(); } }
+window.__letter = {boards, DRAW, WORDS, weight, get playing() { return playing; }, get busy() { return opened >= 0; },
+  paint(g, w, h, t) { const n = Math.floor(t / 4.5) % WORDS.length, q = WORDS[n], u = Math.floor(w / 6), dark = n % 2; g.fillStyle = dark ? '#060606' : PAPER; g.fillRect(0, 0, w, h); g.fillStyle = dark ? '#242424' : '#dddcd6'; for (let c = 1; c < 6; c++) g.fillRect(c * u, 0, 1, h); for (let r = 1; r < 4; r++) g.fillRect(0, r * u, w, 1); ink = dark ? '#f4f4ef' : INK; const at = q.word.length > 5 ? [[0, 0], [1, 0], [2, 1], [3, 1], [4, 2], [5, 2]] : [[0, 0], [1, 1], [2, 1], [3, 2], [4, 2]]; [...q.word].forEach((c, i) => { g.save(); if (q.move !== 'build') { g.beginPath(); g.rect(at[i][0] * u, at[i][1] * u, u, u); g.clip(); } DRAW[q.move].call({}, g, c, Math.max(0, t % 4.5 * 1.15 - i * .12), at[i][0] * u, at[i][1] * u, u, i, q.word.length); g.restore(); }); ink = INK; }, set clock(t) { for (const b of boards) if (b.s) { b.L.forEach((l, i) => l.t = t - i * .22); b.draw(); } }};
+(async () => { await Promise.race([Promise.all([100, 300, 800, 900].map(w => document.fonts.load(`${w} 40px Pretendard`, 'abcdefghijklmnopqrstuvwxyz안녕'))).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); tiles.clear(); layout(); route(); new ResizeObserver(layout).observe(root); addEventListener('load', stops); requestAnimationFrame(frame); document.fonts.addEventListener('loadingdone', () => { tiles.clear(); boards.forEach(b => b.dirty = true); }); })();
 }
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* ── 첫 화면의 노트북: 덮개가 열리고, 화면에서 단어 다섯이 차례로 움직인다 ── */
+const box = document.querySelector('#lap'), cv = box.firstElementChild, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still = () => { box.innerHTML = '<img src="models/m-stack.webp" alt="위아래로 겹쳐 뜬 노트북 두 대, 3D 렌더링">'; };   // 3D 를 못 쓰면 그림으로
+try {
+  const T = await import('three'), {GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js');
+  const R = new T.WebGLRenderer({canvas:cv, alpha:true, antialias:true}), S = new T.Scene(), cam = new T.PerspectiveCamera(22, 1, 10, 400), rig = new T.Group(), lid = new T.Group(); R.toneMapping = T.NoToneMapping;
+  // 금속에 비칠 방: 왼쪽 위 큰 흰 판, 나머지는 어둡게, 연두 띠 하나
+  { const E = new T.Scene(); E.background = new T.Color(.035, .035, .038); const pane = (w, h, x, y, z, r, g, b) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color:new T.Color(r, g, b), side:T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); E.add(m); }; pane(9, 7, -7, 8, -4, 3.4, 3.4, 3.4); pane(10, 1.6, 3, 7, -9, 3, 3, 3); pane(1.5, 9, 6, 6.5, 1, 2.2, 5.2, .22); pane(3, 6, -10, 1, 5, .9, .9, .9); pane(1, 7, 10, 1, 4, 1.6, 3.9, .16); const P = new T.PMREMGenerator(R); S.environment = P.fromScene(E, .025).texture; P.dispose(); }
+  const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(-30, 60, 10); S.add(key);
+  const M = (c, metalness, roughness, o) => new T.MeshPhysicalMaterial({color:c, metalness, roughness, ...o}), alu = M(0xc4c4c4, 1, .3), black = M(0x0b0b0c, 0, .45), glass = M(0x030303, 0, .08, {clearcoat:1, clearcoatRoughness:.03});
+  const sc = document.createElement('canvas'); sc.width = 1020; sc.height = 660; const sg = sc.getContext('2d'), tex = new T.CanvasTexture(sc); tex.colorSpace = T.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 8;
+  const skin = {base:alu, pad:M(0xbdbdbd, 1, .26), lid:alu, well:black, keys:M(0x121213, 0, .42), feet:black, ports:black, hinge:black, bezel:glass, notch:glass, mark:M(0x9ccb2a, 0, .4), screen:new T.MeshPhysicalMaterial({color:0, roughness:.06, emissive:0xffffff, emissiveMap:tex, emissiveIntensity:.95, envMapIntensity:.5})};
+  const bin = Uint8Array.from(atob(window.LAPTOP), c => c.charCodeAt()), G = await new GLTFLoader().parseAsync(bin.buffer, ''), H = new T.Vector3(0, .05, -10.75); window.LAPTOP = 0;
+  for (const m of [...G.scene.children]) { m.material = skin[m.name] || black; if (['lid', 'bezel', 'screen', 'notch', 'mark'].includes(m.name)) { m.position.sub(H); lid.add(m); } else rig.add(m); } lid.position.copy(H); rig.add(lid);
+  { const c = document.createElement('canvas'), k = 64; c.width = 31.2 * k; c.height = 22 * k; const x = c.getContext('2d'); await document.fonts.load('500 40px Pretendard', 'A'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#dededa'; for (const [a, b, , , n] of KEYS) { x.font = `500 ${n.length > 1 ? 24 : 42}px Pretendard`; x.fillText({'^':'∧', v:'∨', '<':'‹', '>':'›'}[n] || n, (a + 15.6) * k, (11 - b) * k); } x.fillStyle = '#0a0a0a'; for (const s of [-1, 1]) for (let i = 0; i < 7; i++) for (let j = 0; j < 72; j++) { x.beginPath(); x.arc((s * (14.3 + i * .15 + (j % 2) * .075) + 15.6) * k, (11 - 8.7 + j * .16) * k, 2.9, 0, 7); x.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(31.2, 22), new T.MeshBasicMaterial({map:t, transparent:true, depthWrite:false})); m.rotation.x = -Math.PI / 2; m.position.y = .006; rig.add(m); }
+  const hold = new T.Group(); rig.position.set(0, -5, 3); hold.add(rig); S.add(hold);
+  let yaw = -.62, pitch = .3, ty = yaw, tp = pitch, angle = reduce ? 1.9 : .02, clock = 0, last = 0, seen = true, drag = null, dirty = true, painted = -1, mx = 0, my = 0;
+  const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(88, 112 / cam.aspect); cam.position.set(0, d * .14, d); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); dirty = true; };
+  new ResizeObserver(size).observe(box); size(); new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; }).observe(box);
+  cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = () => drag = null;
+  cv.onpointermove = e => { if (!drag) return; ty += (e.clientX - drag[0]) * .009; if (e.pointerType === 'mouse') tp = Math.max(-.5, Math.min(1.3, tp + (e.clientY - drag[1]) * .007)); drag = [e.clientX, e.clientY]; dirty = true; };
+  cv.onkeydown = e => { const k = {ArrowLeft:[-.25, 0], ArrowRight:[.25, 0], ArrowUp:[0, -.15], ArrowDown:[0, .15]}[e.key]; if (!k) return; e.preventDefault(); ty += k[0]; tp = Math.max(-.5, Math.min(1.3, tp + k[1])); dirty = true; };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !reduce && !drag) { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } });
+  const frame = now => { requestAnimationFrame(frame); const dt = Math.min(.06, (now - last) / 1000); last = now; const L = window.__letter, on = L.playing; if (!seen || L.busy || !(on || dirty || Math.abs(ty - yaw) + Math.abs(tp - pitch) > .001)) return;
+    if (on) { clock += dt; angle += (1.9 - angle) * (1 - Math.exp(-dt * 2.2)); } else angle = Math.max(angle, 1.9); const e = 1 - Math.exp(-dt * 7); yaw += (ty + (on ? mx * .5 : 0) - yaw) * e; pitch += (tp + (on ? my * .25 : 0) - pitch) * e;
+    hold.rotation.set(pitch, yaw + Math.sin(clock * .45) * .1, Math.sin(clock * .6) * .025); hold.position.y = Math.sin(clock * .9) * .7; lid.rotation.x = -angle;
+    const f = Math.floor(clock * 30); if (f !== painted) { L.paint(sg, 1020, 660, clock); tex.needsUpdate = true; painted = f; } R.render(S, cam); dirty = false; };
+  requestAnimationFrame(frame); cv.addEventListener('webglcontextlost', still);
+} catch (e) { console.warn(e); still(); }
 </script>
 </body>
 </html>
